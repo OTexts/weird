@@ -51,4 +51,5 @@ execute:
 
 format:
   otexts-html:
+    toc-depth: 2
     code-fold: true
