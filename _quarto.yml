@@ -38,7 +38,9 @@ book:
   sidebar:
     id: book
     style: "docked"
-    footer: "&copy; []{#current-year} [OTexts](https://OTexts.com)&trade;. Built with [Quarto](https://quarto.org)."
+    footer: |
+      &copy; []{#current-year} [OTexts](https://OTexts.com)&trade;\
+      Built with [Quarto](https://quarto.org)
   favicon: favicon.ico
 
 bibliography: weird.bib
