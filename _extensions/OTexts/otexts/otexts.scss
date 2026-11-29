@@ -502,14 +502,6 @@ nav[role="doc-toc"] .nav-link.active,
   border-left: none !important;
 }
 
-// The current section's title is emboldened, both on the section itself and
-// in any of its subsections, so it stands apart from the subsections under
-// it. A text stroke rather than font-weight, which would widen the text, so
-// the title could rewrap and shift the list on scroll
-nav[role="doc-toc"] > ul > li:has(.nav-link.active) > .nav-link {
-  -webkit-text-stroke: 0.04em currentColor;
-}
-
 // Quarto already drops the box from plain inline code in the TOC, but not from
 // language-tagged code (`DataFrame`{.python} renders as code.sourceCode), which
 // would otherwise show a lighter box inside the pill
