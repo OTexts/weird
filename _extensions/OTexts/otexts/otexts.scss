@@ -481,6 +481,15 @@ nav[role="doc-toc"] .nav-link > .header-section-number {
   text-indent: 0;
 }
 
+// Unnumbered subsections under a numbered section start where its title
+// text does (Quarto's 1.2em indent would leave them left of that title)
+nav[role="doc-toc"]
+  li:has(> .nav-link > .header-section-number)
+  > ul
+  .nav-link:not(:has(> .header-section-number)) {
+  padding-left: calc(10px + var(--toc-number-width, 1.7em) + 0.265em);
+}
+
 nav[role="doc-toc"] .nav-link:hover {
   background-color: rgba($theme-main, 0.06);
 }
@@ -491,6 +500,14 @@ nav[role="doc-toc"] .nav-link.active,
   background-color: $theme-tint;
   color: mix($theme-main, black, 75%) !important;
   border-left: none !important;
+}
+
+// The current section's title is emboldened, both on the section itself and
+// in any of its subsections, so it stands apart from the subsections under
+// it. A text stroke rather than font-weight, which would widen the text, so
+// the title could rewrap and shift the list on scroll
+nav[role="doc-toc"] > ul > li:has(.nav-link.active) > .nav-link {
+  -webkit-text-stroke: 0.04em currentColor;
 }
 
 // Quarto already drops the box from plain inline code in the TOC, but not from
