@@ -1,0 +1,21 @@
+<script>
+  // Size the section-number column of the page TOC to its widest number, by
+  // setting --toc-number-width (used by the hanging indent in otexts.scss), so
+  // "1.1" and "13.10" each get only the room they need
+  (() => {
+    const fit = () => {
+      const toc = document.querySelector('nav[role="doc-toc"]');
+      if (!toc) return;
+      let widest = 0;
+      toc.querySelectorAll(".nav-link > .header-section-number").forEach((span) => {
+        const range = document.createRange();
+        range.selectNodeContents(span);
+        const em = parseFloat(getComputedStyle(span).fontSize);
+        widest = Math.max(widest, range.getBoundingClientRect().width / em);
+      });
+      if (widest > 0) toc.style.setProperty("--toc-number-width", `${Math.ceil(widest * 100) / 100}em`);
+    };
+    window.addEventListener("load", fit);
+    document.fonts.ready.then(fit);
+  })();
+</script>

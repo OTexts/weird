@@ -46,6 +46,29 @@ $callout-color-tip: $theme-orange !default;
 
 /*-- scss:rules --*/
 
+// Hyphenate ragged-right body text (by the page's lang), but not the
+// sidebar or TOC, and avoid short last lines; headings are balanced over
+// their lines instead, unhyphenated. Only words of 8+ letters are split,
+// leaving at least 4 on each side (the default 5 2 2 hyphenates too often)
+main :is(p, li, dd, blockquote) {
+  hyphens: auto;
+  hyphenate-limit-chars: 8 4 4;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  hyphens: manual;
+  text-wrap: balance;
+}
+
 h1,
 h2 {
   border-bottom: 1px solid rgba($headings-color, 0.6);
@@ -442,6 +465,20 @@ nav[role="doc-toc"] .nav-link {
   transition:
     background-color 0.15s ease,
     color 0.15s ease;
+}
+
+// Numbered sections: a hanging indent, so a wrapped title lines up with the
+// title text rather than the number. The number column is sized by
+// toc-numbers.html; 0.265em is the space after the number in Fira Sans
+nav[role="doc-toc"] .nav-link:has(> .header-section-number) {
+  padding-left: calc(10px + var(--toc-number-width, 1.7em) + 0.265em);
+  text-indent: calc(-1 * (var(--toc-number-width, 1.7em) + 0.265em));
+}
+
+nav[role="doc-toc"] .nav-link > .header-section-number {
+  display: inline-block;
+  min-width: var(--toc-number-width, 1.7em);
+  text-indent: 0;
 }
 
 nav[role="doc-toc"] .nav-link:hover {
