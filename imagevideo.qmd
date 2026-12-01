@@ -12,6 +12,20 @@ Many anomaly detection problems involve images or video.
 Manufacturers photograph products on a production line to find defective items, radiologists look for abnormalities in X-rays and MRI scans, and surveillance cameras are monitored for unusual events.
 In each case, most images are similar to each other, and we are looking for the few that differ, or for the part of an image that differs from what we would expect.
 
+It helps to distinguish two kinds of image anomaly\ [@Ruff2021].
+**Low-level** anomalies occur when an image shows the right kind of object, but part of it looks wrong: a scratch on a manufactured part, a flaw in a woven fabric, or a lesion in a scan.
+**Semantic** anomalies occur when an image shows a different kind of object altogether, such as a boot among a collection of sneakers.
+A low-level anomaly usually occupies a small part of the image, so we want to find *where* it is, not only *which* images contain one, and an analysis of whole images may miss it entirely.
+A semantic anomaly involves the whole image.
+Most of this chapter is about anomalous whole images, but the analysis of pixels in the video data of @sec-video is an example of locating an anomaly within an image.
+
+It also matters what data are available.
+In manufacturing, it is often easy to collect many images of items known to be free of defects.
+A model can then be fitted to these clean images, and new images compared with it, so that the anomalies have no influence on the fitted model.
+More often, as elsewhere in this book, we have a single collection of images, some of which may be anomalous, and the model must be fitted to these contaminated data.
+Both settings are unsupervised in the sense of @sec-approaches, as no images are labelled as anomalous.
+The examples in this chapter are of the second kind, which is why robust methods are useful here.
+
 A greyscale image of $p \times q$ pixels can be stored as a vector of length $m = pq$, where each element is the intensity of one pixel.
 A colour image has three intensities per pixel (red, green and blue), so it can be stored as a vector of length $3pq$ by stacking the three colour channels.
 Alternatively, we can convert a colour image to greyscale first, by taking a weighted average of the three channels at each pixel; this is done for the video data in @sec-video.
