@@ -34,10 +34,11 @@ In practice, $m$ is large (even a small $28 \times 28$ image has 784 pixels), an
 That makes images a natural application for the high-dimensional methods of @sec-highdim.
 But a vector of pixels ignores how the pixels are arranged, and treats the same object in a slightly different position as a quite different vector, a problem we return to in @sec-image-shift.
 
-There are two broad strategies.
+There are three broad strategies.
 The first is to project the images onto a small number of principal components, and look for anomalies among the component scores and in the residuals.
 The second is to compute a small number of interpretable features from each image, and look for anomalies among the features, much as was done for time series features in @sec-weird-series.
-Both strategies are demonstrated on the same collection of images, using many of the multivariate methods from earlier chapters.
+The third is to use a neural network, trained on a very large collection of other images, to convert each image into a vector of a few hundred numbers, and look for anomalies among these vectors.
+All three strategies are demonstrated on the same collection of images, using many of the multivariate methods from earlier chapters.
 
 Video adds a time dimension: a video is a sequence of images (frames), usually taken by a fixed camera.
 At the end of the chapter, each frame is treated as an observation to find the frames in which something happens, and each frame is compared with a robust estimate of the static background to find where in the frame it happens.
@@ -611,7 +612,7 @@ Before they are moved, the number of these sneakers above the score distance cut
 After moving down by three pixels, `r n_out$sd[4]` are above the score distance cutoff and `r n_out$od[4]` above the orthogonal distance cutoff, and the median orthogonal distance has increased by `r round(100 * (od_ratio - 1))`%.
 A shift of three pixels is hardly noticeable to a person looking at the images, but the principal components treat the shifted sneakers as anomalies.
 In real applications, objects are rarely so neatly aligned.
-So before principal components can be used, the images usually need to be aligned with each other (a step known as **registration** in medical imaging), or the images need to be represented in a way that changes little when an object moves.
+So before principal components can be used, the images usually need to be aligned with each other (a step known as **registration** in medical imaging), or the images need to be represented in a way that changes little when an object moves, as in @sec-image-embeddings.
 
 ## Image features {#sec-image-features}
 
@@ -772,8 +773,286 @@ The principal components are learned from the data, and so can detect any image 
 But each component is a weighted combination of hundreds of pixels, so it is hard to explain why an image is anomalous.
 Features are chosen by the analyst, so they only detect the kinds of anomaly the analyst anticipated, but the anomalies they find are easy to explain.
 
-For larger and more complex images, such as photographs, hand-crafted features like these are usually replaced by features learned by a convolutional neural network that has been trained on a large collection of images.
-One of the final layers of the network provides a few hundred features for each image, to which any of the multivariate methods in this book can be applied.
+## Pretrained image embeddings {#sec-image-embeddings}
+
+The third strategy is now the most common way of finding anomalous images in practice.
+A neural network that has been trained on a very large collection of images converts each image into a vector of a few hundred numbers, called an **embedding**.
+Images that look alike to a person tend to have embeddings that are close together, even when their pixels are quite different.
+The network learns to do this from the training images, and is then used without change on images it has never seen.
+Any of the multivariate methods in this book can then be applied to the embeddings.
+
+We will use DINOv2\ [@Oquab2024], a network trained on 142 million images without any labels.
+The smallest version of the model, with about 21 million parameters, gives an embedding of 384 numbers for each image.
+None of the training images were from Fashion-MNIST, so the anomalies in our data had no influence on how the embeddings are constructed; only the methods applied to the embeddings are fitted to the contaminated data.
+
+As in @sec-text, the model is run from R using the **`reticulate`** package, which calls the Python packages **`torch`** and **`transformers`**.
+The network expects colour photographs of $224 \times 224$ pixels, so each image is reversed to give a dark item on a white background (as in the original product photos), copied to all three colour channels, and enlarged.
+Computing the embeddings of all `r nrow(fashion)` images takes about a minute on a desktop computer.
+We also compute the embeddings of the shifted sneakers from @sec-image-shift.
+
+```{r}
+#| label: fashion-dino-display
+#| eval: false
+#| code-fold: false
+
+library(reticulate)
+py_require(c("torch", "transformers"))
+torch <- import("torch")
+transformers <- import("transformers")
+dino <- transformers$AutoModel$from_pretrained("facebook/dinov2-small")
+invisible(dino$eval())
+
+# DINOv2 embeddings of images given as rows of a matrix with 784 columns
+embed_images <- function(pixels, batch = 64) {
+  n <- nrow(pixels)
+  # An n x 28 x 28 array, with a dark item on a white background
+  img <- aperm(array(1 - t(pixels) / 255, c(28, 28, n)), c(3, 2, 1))
+  # Copy to three colour channels, enlarge, and standardise as for the training images
+  x <- torch$tensor(img, dtype = torch$float32)$unsqueeze(1L)$expand(-1L, 3L, -1L, -1L)
+  x <- torch$nn$functional$interpolate(x, size = list(224L, 224L), mode = "bilinear")
+  mu <- torch$tensor(c(0.485, 0.456, 0.406))$view(1L, 3L, 1L, 1L)
+  s <- torch$tensor(c(0.229, 0.224, 0.225))$view(1L, 3L, 1L, 1L)
+  x <- (x - mu) / s
+  # Pass the images through the network in batches
+  lapply(seq(1, n, by = batch), \(i) {
+    xb <- x$narrow(0L, as.integer(i - 1), as.integer(min(batch, n - i + 1)))
+    with(torch$no_grad(), dino(pixel_values = xb))$pooler_output$numpy()
+  }) |>
+    do.call(what = rbind)
+}
+fashion_dino <- embed_images(fashion$pixels)
+shifted_dino <- lapply(0:4, \(s) {
+  embed_images(t(apply(fashion$pixels[moved, ], 1, shift_down, s = s)))
+})
+```
+
+```{r}
+#| label: fashion-dino
+#| include: false
+#| dependson: fashion-shift
+
+dino_embeddings <- local({
+  library(reticulate)
+  py_require(c("torch", "transformers"))
+  torch <- import("torch")
+  transformers <- import("transformers")
+  dino <- transformers$AutoModel$from_pretrained("facebook/dinov2-small")
+  invisible(dino$eval())
+  embed_images <- function(pixels, batch = 64) {
+    n <- nrow(pixels)
+    img <- aperm(array(1 - t(pixels) / 255, c(28, 28, n)), c(3, 2, 1))
+    x <- torch$tensor(img, dtype = torch$float32)$unsqueeze(1L)$expand(-1L, 3L, -1L, -1L)
+    x <- torch$nn$functional$interpolate(x, size = list(224L, 224L), mode = "bilinear")
+    mu <- torch$tensor(c(0.485, 0.456, 0.406))$view(1L, 3L, 1L, 1L)
+    s <- torch$tensor(c(0.229, 0.224, 0.225))$view(1L, 3L, 1L, 1L)
+    x <- (x - mu) / s
+    lapply(seq(1, n, by = batch), \(i) {
+      xb <- x$narrow(0L, as.integer(i - 1), as.integer(min(batch, n - i + 1)))
+      with(torch$no_grad(), dino(pixel_values = xb))$pooler_output$numpy()
+    }) |>
+      do.call(what = rbind)
+  }
+  list(
+    fashion = embed_images(fashion$pixels),
+    shifted = lapply(0:4, \(s) {
+      embed_images(t(apply(fashion$pixels[moved, ], 1, shift_down, s = s)))
+    })
+  )
+}) |>
+  cache("fashion_dinov2")
+fashion_dino <- dino_embeddings$fashion
+shifted_dino <- dino_embeddings$shifted
+```
+
+Two methods are widely used on embeddings like these.
+The first computes the Mahalanobis distance of each embedding from the mean of all the embeddings\ [@Rippel2021].
+Here the sample covariance matrix cannot be used as it stands.
+The last step of the network normalises each embedding so that its 384 values satisfy a linear constraint, so the embeddings lie in a 383-dimensional subspace and their sample covariance matrix is singular.
+More generally, with hundreds of variables, the smallest eigenvalues of a sample covariance matrix are much too small, which inflates the distances in the corresponding directions.
+So the sample covariance matrix $\bm{S}$ is replaced by the shrinkage estimate of @Ledoit2004,
+$$
+  \hat{\bm{\Sigma}} = \delta \mu \bm{I} + (1 - \delta) \bm{S},
+$$
+a weighted average of $\bm{S}$ and a multiple $\mu$ of the identity matrix, with $\mu$ equal to the average variance.
+The weight $\delta$ is estimated from the data, and is large when $\bm{S}$ is estimated imprecisely relative to how far it is from $\mu\bm{I}$.
+The second method is the distance of each embedding to its $k$th nearest neighbour\ [@Roth2022], with $k = 10$ as before.
+
+```{r}
+#| label: fashion-dino-methods
+#| code-fold: false
+#| dependson: [fashion-dino, fashion-method-ranks]
+
+# Ledoit-Wolf shrinkage estimate of the covariance matrix of the rows of X
+lw_cov <- function(X) {
+  n <- nrow(X)
+  X <- scale(X, scale = FALSE)
+  S <- crossprod(X) / n
+  mu <- mean(diag(S))
+  d2 <- sum((S - diag(mu, ncol(X)))^2)
+  b2 <- min(d2, (sum(rowSums(X^2)^2) / n - sum(S^2)) / n)
+  delta <- b2 / d2
+  structure(delta * diag(mu, ncol(X)) + (1 - delta) * S, delta = delta)
+}
+dino_centre <- colMeans(fashion_dino)
+dino_cov <- lw_cov(fashion_dino)
+dino_methods <- tibble(
+  Mahalanobis = sqrt(mahalanobis(fashion_dino, dino_centre, dino_cov)),
+  kNN = dbscan::kNNdist(fashion_dino, k = 10)
+)
+dino_ranks <- method_ranks(dino_methods)
+planted_found(dino_ranks)
+```
+
+The estimated weight is $\delta = `r round(attr(dino_cov, "delta"), 3)`$, so only a little shrinkage is applied, but it is enough to make $\hat{\bm{\Sigma}}$ invertible.
+
+@tbl-planted-ranks compares the ranks of the planted images under these two methods with their ranks under the best of the methods applied to the pixels and features.
+
+```{r}
+#| label: tbl-planted-ranks
+#| dependson: [fashion-dino-methods, fashion-feature-methods]
+#| tbl-cap: >-
+#|   Ranks of the planted images (1 = most anomalous of the 1010 images), numbered as in @fig-fashion.
+#|   Pixels: robust orthogonal distance from ten principal components.
+#|   Features: robust Mahalanobis distance of the seven image features.
+
+tibble(
+  Image = 20 + seq_len(sum(fashion$planted)),
+  Label = fashion$label[fashion$planted],
+  Pixels = pca_ranks$`ROBPCA OD`[fashion$planted],
+  Features = feature_ranks$Mahalanobis[fashion$planted],
+  `DINOv2 Mahalanobis` = dino_ranks$Mahalanobis[fashion$planted],
+  `DINOv2 kNN` = dino_ranks$kNN[fashion$planted]
+) |>
+  knitr::kable()
+```
+
+```{r}
+#| label: fashion-dino-check
+#| include: false
+#| dependson: [fashion-dino-methods, fashion-feature-methods, fig-fashion]
+
+found_d <- planted_found(dino_ranks)
+found_d <- setNames(found_d$Planted, found_d$Method)
+dr <- \(id, m = "Mahalanobis") dino_ranks[[m]][match(id, fashion$id)]
+pr <- \(id) pca_ranks[match(id, fashion$id), ] |>
+  select(-c(id, label, planted)) |>
+  as.matrix()
+fr <- \(id) feature_ranks[match(id, feature_ranks$id), ] |>
+  select(-c(id, label, planted)) |>
+  as.matrix()
+ev <- eigen(cov(fashion_dino), symmetric = TRUE, only.values = TRUE)$values
+stopifnot(
+  # Sample covariance singular (one zero eigenvalue); a little shrinkage
+  ev[384] < 1e-8 * ev[1],
+  ev[383] > 1e-5 * ev[1],
+  between(attr(dino_cov, "delta"), 0.01, 0.05),
+  # Planted images 21-30 are rows of fashion$planted in order
+  identical(match(which(fashion$planted), shown), 21:30),
+  found_d["Mahalanobis"] == 7,
+  found_d["Mahalanobis"] == max(found, found_f$Planted),
+  found_d["kNN"] == 5,
+  all(dr(fashion$id[fashion$label == "Ankle boot"], "kNN") > 20),
+  # Strappy sandal 3961 (image 27): top 10 for DINOv2 Mahalanobis, no pixel or
+  # feature method has it in the top 20
+  dr(3961) <= 10,
+  all(pr(3961) > 20),
+  all(fr(3961) > 20),
+  # Ankle boot 9968 (image 23): outside top 100 for all pixel methods, top 50 here
+  all(pr(9968) > 100),
+  dr(9968) <= 50,
+  # Sandal 9422 (image 26) still missed
+  dr(9422) > 20,
+  # Five planted and five unplanted images in the DINOv2 Mahalanobis top 10
+  sum(dino_ranks$planted[dino_ranks$Mahalanobis <= 10]) == 5
+)
+```
+
+The Mahalanobis distances of the embeddings find `r found_d["Mahalanobis"]` of the planted images in their top 20, as many as the best method using the pixels.
+But they find a different set of anomalies.
+The strappy sandal (image 27), which no method using the pixels or the features put in its top 20, has rank `r dr(3961)`.
+The ankle boot that looks like a high-top sneaker (image 23), which was outside the top 100 for every method using the pixels, has rank `r dr(9968)`.
+These two images have pixels that are similar to those of a sneaker, but they show a different kind of object.
+The network has learned from its training images which details (straps, heels, laces, soles) distinguish one kind of object from another, so their embeddings are far from those of the sneakers.
+In the terms used at the start of the chapter, the embeddings are better at finding semantic anomalies than the pixels are.
+The nearest neighbour distances find only `r found_d["kNN"]` of the planted images, missing all four ankle boots.
+
+@fig-dino-top shows the ten most anomalous images for each method.
+The unplanted images include sneakers with bold patterns, very pale sneakers, and a high-top with a wedge heel.
+
+```{r}
+#| label: fig-dino-top
+#| dependson: [fashion-dino-methods, fig-fashion-top]
+#| fig-asp: 0.24
+#| fig-cap: >-
+#|   The ten most anomalous images according to each method applied to the DINOv2 embeddings, ordered from left to right.
+#|   The planted images are outlined.
+
+plot_top(dino_ranks)
+```
+
+Embeddings are also much less affected by small shifts of the item.
+@fig-dino-shift shows how many of the 50 shifted sneakers from @sec-image-shift have a score above the 20th largest score among the original images, for the score and orthogonal distances from the principal components of the pixels, and for the Mahalanobis distances of the embeddings (computed using the mean and covariance matrix of the original embeddings).
+
+```{r}
+#| label: fig-dino-shift
+#| dependson: [fashion-dino-methods, fashion-shift]
+#| fig-cap: >-
+#|   Number of the 50 shifted sneakers with a score above the 20th largest score of the original images, for different shifts.
+
+top20 <- \(x) sort(x, decreasing = TRUE)[20]
+shift_scores <- bind_rows(
+  shifted |>
+    transmute(shift, Method = "Pixels: score distance", above = sd >= top20(pca10@sd)),
+  shifted |>
+    transmute(shift, Method = "Pixels: orthogonal distance", above = od >= top20(pca10@od)),
+  tibble(
+    shift = rep(0:4, each = length(moved)),
+    Method = "DINOv2: Mahalanobis",
+    above = unlist(lapply(shifted_dino, \(E) {
+      sqrt(mahalanobis(E, dino_centre, dino_cov)) >= top20(dino_methods$Mahalanobis)
+    }))
+  )
+) |>
+  group_by(Method, shift) |>
+  summarise(n = sum(above), .groups = "drop")
+shift_scores |>
+  ggplot(aes(x = shift, y = n, col = Method)) +
+  geom_line() +
+  geom_point() +
+  labs(x = "Shift (pixels)", y = "Shifted sneakers above threshold")
+```
+
+```{r}
+#| label: fig-dino-shift-check
+#| include: false
+#| dependson: fig-dino-shift
+
+ns <- \(m, s) shift_scores$n[shift_scores$Method == m & shift_scores$shift == s]
+dino_ratio <- median(
+  sqrt(mahalanobis(shifted_dino[[4]], dino_centre, dino_cov)) /
+    dino_methods$Mahalanobis[moved]
+)
+stopifnot(
+  # The shift-0 embeddings reproduce the original ones
+  max(abs(shifted_dino[[1]] - fashion_dino[moved, ])) < 1e-3,
+  ns("DINOv2: Mahalanobis", 3) <= 3,
+  ns("Pixels: score distance", 3) >= 15,
+  ns("Pixels: orthogonal distance", 3) >= 10,
+  dino_ratio < 1.15
+)
+```
+
+After a shift of three pixels, `r ns("Pixels: score distance", 3)` of the shifted sneakers are above the threshold for the score distances, and `r ns("Pixels: orthogonal distance", 3)` for the orthogonal distances, but `r if (ns("DINOv2: Mahalanobis", 3) == 0) "none" else paste("only", ns("DINOv2: Mahalanobis", 3))` for the Mahalanobis distances of the embeddings, whose median increased by only `r round(100 * (dino_ratio - 1))`%.
+The network was trained on photographs in which objects appear in many positions and sizes, so its embeddings change little when an object moves.
+
+The embeddings used here describe each image as a whole.
+Networks like this also produce an embedding for each small patch of an image, which describes that patch and its surroundings.
+Methods for finding low-level anomalies, such as defects on manufactured items, apply the same ideas to the patch embeddings.
+For example, PaDiM\ [@Defard2021] fits a multivariate Normal distribution to the patch embeddings at each location of a collection of normal images, and computes Mahalanobis distances, while PatchCore\ [@Roth2022] computes the distance from each patch embedding to its nearest neighbour among the patch embeddings of the normal images.
+Either way, the result is a map showing how anomalous each part of an image is.
+
+The price of using embeddings is that it is even harder to explain why an image is anomalous than with principal components.
+Each of the 384 numbers in an embedding is a complicated function of all the pixels, with no simple interpretation.
 
 ## Video data {#sec-video}
 
@@ -1001,6 +1280,11 @@ An alternative approach is to compute a small number of interpretable features f
 Features can only reveal the kinds of anomaly they were designed to measure, but the anomalies they find are easy to explain.
 Principal components need no features to be chosen in advance, but the anomalies they find are harder to interpret.
 The two approaches tend to find different anomalies, so it is worth using both.
+
+The most common approach in practice is to convert each image into an embedding using a neural network that has been trained on a very large collection of other images, and to apply Mahalanobis distances (with a shrinkage estimate of the covariance matrix) or nearest neighbour distances to the embeddings.
+Embeddings change little when an object moves, and they capture what kind of object an image shows, so they are better than pixels at finding semantic anomalies.
+Applied to embeddings of small patches rather than whole images, the same methods locate low-level anomalies within an image.
+The anomalies they find are the hardest of all to explain.
 
 A video is a collection of images (frames) with a time order, so the methods for images apply directly to videos, with each frame treated as an observation.
 For a fixed camera, robust principal components describe the static background and its usual variation, and the orthogonal distance of each frame measures how much is happening in it.
