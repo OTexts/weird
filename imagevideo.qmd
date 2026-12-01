@@ -619,7 +619,9 @@ The second strategy is to describe each image by a few interpretable features, a
 This is the same idea used for time series in @sec-weird-series.
 The choice of features determines which anomalies can be found, since an image that is unusual in a way that none of the features measure will look ordinary.
 
-We will compute seven simple features from each image.
+The image processing literature offers many standard features, including texture measures computed from how often pairs of neighbouring pixels have similar intensities, and histograms of the directions of the edges in each part of an image.
+These are designed for larger images, and most produce dozens or hundreds of numbers per image, which are hard to interpret.
+For these small images, we will instead compute seven simple features that describe the intensity and shape of each item.
 Pixels with intensity above 0.1 (on the 0--1 scale) are treated as part of the item, and the rest as background.
 
 - `darkness`: the mean intensity of the item pixels;
