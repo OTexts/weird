@@ -2248,10 +2248,10 @@ dependencies = [
     "Rcpp",
     "BH",
 ]
-sources = ["https://p3m.dev/cran/2026-07-06/bin/macosx/sonoma-arm64/contrib/4.6/anytime_0.3.13.tgz"]
-target = "bin/macosx/sonoma-arm64/4.6/anytime_0.3.13-75adf404.tgz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/macosx/sonoma-arm64/contrib/4.6/anytime_0.3.13.tgz"]
+target = "bin/macosx/sonoma-arm64/4.6/anytime_0.3.13-35decfab.tgz"
 groups = ["main"]
-metadata = { RemoteHash = "8cb58bece2a164ac6232ba40c8050a7c160e9da5f0953148722abae8356f7715", RemoteLinkingToHashes = "BH@1.90.0-1=2e1fafb05938e81073561ae4892dc543ef15807e375e0ea8fa75e3ab79f0281b, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+metadata = { RemoteHash = "8cb58bece2a164ac6232ba40c8050a7c160e9da5f0953148722abae8356f7715", RemoteLinkingToHashes = "BH@1.93.0-1=8aa09ee282e965a33ab7e79991c7e96cb5045ed11adff9acc26f6efc8980fb95, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
 
 [[targets.packages]]
 package = "pracma"
@@ -2389,14 +2389,14 @@ metadata = { RemoteHash = "a1a9669438cb1e05fb0ced99ffedf8b47032ae95eae3f1daa1c5b
 
 [[targets.packages]]
 package = "BH"
-version = "1.90.0-1"
+version = "1.93.0-1"
 binary = true
 platform = "aarch64-apple-darwin"
 dependencies = []
-sources = ["https://p3m.dev/cran/2025-12-15/bin/macosx/sonoma-arm64/contrib/4.6/BH_1.90.0-1.tgz"]
-target = "bin/macosx/sonoma-arm64/4.6/BH_1.90.0-1-a2f4a6d1.tgz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/macosx/sonoma-arm64/contrib/4.6/BH_1.93.0-1.tgz"]
+target = "bin/macosx/sonoma-arm64/4.6/BH_1.93.0-1-2226b750.tgz"
 groups = ["main"]
-metadata = { RemoteHash = "2e1fafb05938e81073561ae4892dc543ef15807e375e0ea8fa75e3ab79f0281b" }
+metadata = { RemoteHash = "8aa09ee282e965a33ab7e79991c7e96cb5045ed11adff9acc26f6efc8980fb95" }
 
 [[targets.packages]]
 package = "vital"
@@ -3963,10 +3963,10 @@ dependencies = [
     "RcppArmadillo",
     "BH",
 ]
-sources = ["https://p3m.dev/cran/2026-11-23/bin/macosx/sonoma-arm64/contrib/4.6/mvnfast_0.2.8.tgz"]
-target = "bin/macosx/sonoma-arm64/4.6/mvnfast_0.2.8-70ce866b.tgz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/macosx/sonoma-arm64/contrib/4.6/mvnfast_0.2.8.tgz"]
+target = "bin/macosx/sonoma-arm64/4.6/mvnfast_0.2.8-ed91f611.tgz"
 groups = ["main"]
-metadata = { RemoteHash = "8871e0ce54b87afc556fd94ca77c3db72dcbb8c245558287e0fe342e30eec9a0", RemoteLinkingToHashes = "BH@1.90.0-1=2e1fafb05938e81073561ae4892dc543ef15807e375e0ea8fa75e3ab79f0281b, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppArmadillo@15.8.0-1=24631f8898eaa18c207b78a39249a1112fadf2ccb643a7d45334fe769eac2bd7" }
+metadata = { RemoteHash = "8871e0ce54b87afc556fd94ca77c3db72dcbb8c245558287e0fe342e30eec9a0", RemoteLinkingToHashes = "BH@1.93.0-1=8aa09ee282e965a33ab7e79991c7e96cb5045ed11adff9acc26f6efc8980fb95, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppArmadillo@15.8.0-1=24631f8898eaa18c207b78a39249a1112fadf2ccb643a7d45334fe769eac2bd7" }
 
 [[targets.packages]]
 package = "sgeostat"
@@ -4793,10 +4793,10 @@ dependencies = [
     "evd",
     "vctrs",
 ]
-sources = ["git+https://github.com/robjhyndman/weird.git#commit=28934906992a48cb2b4891ed3c66c71a3cf0b49c"]
-target = "git/github/robjhyndman/weird/28934906992a48cb2b4891ed3c66c71a3cf0b49c"
+sources = ["git+https://github.com/robjhyndman/weird.git#commit=6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"]
+target = "git/github/robjhyndman/weird/6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "28934906992a48cb2b4891ed3c66c71a3cf0b49c", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
 
 [[targets.packages]]
 package = "kernlab"
@@ -9886,10 +9886,10 @@ dependencies = [
     "evd",
     "vctrs",
 ]
-sources = ["git+https://github.com/robjhyndman/weird.git#commit=28934906992a48cb2b4891ed3c66c71a3cf0b49c"]
-target = "git/github/robjhyndman/weird/28934906992a48cb2b4891ed3c66c71a3cf0b49c"
+sources = ["git+https://github.com/robjhyndman/weird.git#commit=6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"]
+target = "git/github/robjhyndman/weird/6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "28934906992a48cb2b4891ed3c66c71a3cf0b49c", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
 
 [[targets.packages]]
 package = "kernlab"
@@ -12408,10 +12408,10 @@ dependencies = [
     "Rcpp",
     "BH",
 ]
-sources = ["https://p3m.dev/cran/2026-07-06/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/anytime_0.3.13.tar.gz"]
-target = "bin/linux/manylinux_2_28-x86_64/4.6/anytime_0.3.13-75adf404.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/anytime_0.3.13.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/anytime_0.3.13-35decfab.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "8cb58bece2a164ac6232ba40c8050a7c160e9da5f0953148722abae8356f7715", RemoteLinkingToHashes = "BH@1.90.0-1=2e1fafb05938e81073561ae4892dc543ef15807e375e0ea8fa75e3ab79f0281b, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+metadata = { RemoteHash = "8cb58bece2a164ac6232ba40c8050a7c160e9da5f0953148722abae8356f7715", RemoteLinkingToHashes = "BH@1.93.0-1=8aa09ee282e965a33ab7e79991c7e96cb5045ed11adff9acc26f6efc8980fb95, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
 
 [[targets.packages]]
 package = "pracma"
@@ -12549,14 +12549,14 @@ metadata = { RemoteHash = "a1a9669438cb1e05fb0ced99ffedf8b47032ae95eae3f1daa1c5b
 
 [[targets.packages]]
 package = "BH"
-version = "1.90.0-1"
+version = "1.93.0-1"
 binary = true
 platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
 dependencies = []
-sources = ["https://p3m.dev/cran/2025-12-15/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/BH_1.90.0-1.tar.gz"]
-target = "bin/linux/manylinux_2_28-x86_64/4.6/BH_1.90.0-1-a2f4a6d1.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/BH_1.93.0-1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/BH_1.93.0-1-2226b750.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "2e1fafb05938e81073561ae4892dc543ef15807e375e0ea8fa75e3ab79f0281b" }
+metadata = { RemoteHash = "8aa09ee282e965a33ab7e79991c7e96cb5045ed11adff9acc26f6efc8980fb95" }
 
 [[targets.packages]]
 package = "vital"
@@ -14123,10 +14123,10 @@ dependencies = [
     "RcppArmadillo",
     "BH",
 ]
-sources = ["https://p3m.dev/cran/2026-11-23/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/mvnfast_0.2.8.tar.gz"]
-target = "bin/linux/manylinux_2_28-x86_64/4.6/mvnfast_0.2.8-70ce866b.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/mvnfast_0.2.8.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/mvnfast_0.2.8-ed91f611.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "8871e0ce54b87afc556fd94ca77c3db72dcbb8c245558287e0fe342e30eec9a0", RemoteLinkingToHashes = "BH@1.90.0-1=2e1fafb05938e81073561ae4892dc543ef15807e375e0ea8fa75e3ab79f0281b, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppArmadillo@15.8.0-1=24631f8898eaa18c207b78a39249a1112fadf2ccb643a7d45334fe769eac2bd7" }
+metadata = { RemoteHash = "8871e0ce54b87afc556fd94ca77c3db72dcbb8c245558287e0fe342e30eec9a0", RemoteLinkingToHashes = "BH@1.93.0-1=8aa09ee282e965a33ab7e79991c7e96cb5045ed11adff9acc26f6efc8980fb95, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppArmadillo@15.8.0-1=24631f8898eaa18c207b78a39249a1112fadf2ccb643a7d45334fe769eac2bd7" }
 
 [[targets.packages]]
 package = "sgeostat"
@@ -14953,10 +14953,10 @@ dependencies = [
     "evd",
     "vctrs",
 ]
-sources = ["git+https://github.com/robjhyndman/weird.git#commit=28934906992a48cb2b4891ed3c66c71a3cf0b49c"]
-target = "git/github/robjhyndman/weird/28934906992a48cb2b4891ed3c66c71a3cf0b49c"
+sources = ["git+https://github.com/robjhyndman/weird.git#commit=6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"]
+target = "git/github/robjhyndman/weird/6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "28934906992a48cb2b4891ed3c66c71a3cf0b49c", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
 
 [[targets.packages]]
 package = "kernlab"
@@ -17483,10 +17483,10 @@ dependencies = [
     "Rcpp",
     "BH",
 ]
-sources = ["https://p3m.dev/cran/2026-07-06/bin/linux/resolute-x86_64/4.6/src/contrib/anytime_0.3.13.tar.gz"]
-target = "bin/linux/resolute-x86_64/4.6/anytime_0.3.13-75adf404.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/linux/resolute-x86_64/4.6/src/contrib/anytime_0.3.13.tar.gz"]
+target = "bin/linux/resolute-x86_64/4.6/anytime_0.3.13-35decfab.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "8cb58bece2a164ac6232ba40c8050a7c160e9da5f0953148722abae8356f7715", RemoteLinkingToHashes = "BH@1.90.0-1=2e1fafb05938e81073561ae4892dc543ef15807e375e0ea8fa75e3ab79f0281b, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+metadata = { RemoteHash = "8cb58bece2a164ac6232ba40c8050a7c160e9da5f0953148722abae8356f7715", RemoteLinkingToHashes = "BH@1.93.0-1=8aa09ee282e965a33ab7e79991c7e96cb5045ed11adff9acc26f6efc8980fb95, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
 
 [[targets.packages]]
 package = "pracma"
@@ -17624,14 +17624,14 @@ metadata = { RemoteHash = "a1a9669438cb1e05fb0ced99ffedf8b47032ae95eae3f1daa1c5b
 
 [[targets.packages]]
 package = "BH"
-version = "1.90.0-1"
+version = "1.93.0-1"
 binary = true
 platform = "x86_64-unknown-linux-gnu-ubuntu-26.04"
 dependencies = []
-sources = ["https://p3m.dev/cran/2025-12-15/bin/linux/resolute-x86_64/4.6/src/contrib/BH_1.90.0-1.tar.gz"]
-target = "bin/linux/resolute-x86_64/4.6/BH_1.90.0-1-a2f4a6d1.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/linux/resolute-x86_64/4.6/src/contrib/BH_1.93.0-1.tar.gz"]
+target = "bin/linux/resolute-x86_64/4.6/BH_1.93.0-1-2226b750.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "2e1fafb05938e81073561ae4892dc543ef15807e375e0ea8fa75e3ab79f0281b" }
+metadata = { RemoteHash = "8aa09ee282e965a33ab7e79991c7e96cb5045ed11adff9acc26f6efc8980fb95" }
 
 [[targets.packages]]
 package = "vital"
@@ -19213,10 +19213,10 @@ dependencies = [
     "RcppArmadillo",
     "BH",
 ]
-sources = ["https://p3m.dev/cran/2026-11-23/bin/linux/resolute-x86_64/4.6/src/contrib/mvnfast_0.2.8.tar.gz"]
-target = "bin/linux/resolute-x86_64/4.6/mvnfast_0.2.8-70ce866b.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/linux/resolute-x86_64/4.6/src/contrib/mvnfast_0.2.8.tar.gz"]
+target = "bin/linux/resolute-x86_64/4.6/mvnfast_0.2.8-ed91f611.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "8871e0ce54b87afc556fd94ca77c3db72dcbb8c245558287e0fe342e30eec9a0", RemoteLinkingToHashes = "BH@1.90.0-1=2e1fafb05938e81073561ae4892dc543ef15807e375e0ea8fa75e3ab79f0281b, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppArmadillo@15.8.0-1=24631f8898eaa18c207b78a39249a1112fadf2ccb643a7d45334fe769eac2bd7" }
+metadata = { RemoteHash = "8871e0ce54b87afc556fd94ca77c3db72dcbb8c245558287e0fe342e30eec9a0", RemoteLinkingToHashes = "BH@1.93.0-1=8aa09ee282e965a33ab7e79991c7e96cb5045ed11adff9acc26f6efc8980fb95, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppArmadillo@15.8.0-1=24631f8898eaa18c207b78a39249a1112fadf2ccb643a7d45334fe769eac2bd7" }
 
 [[targets.packages]]
 package = "sgeostat"
@@ -20046,10 +20046,10 @@ dependencies = [
     "evd",
     "vctrs",
 ]
-sources = ["git+https://github.com/robjhyndman/weird.git#commit=28934906992a48cb2b4891ed3c66c71a3cf0b49c"]
-target = "git/github/robjhyndman/weird/28934906992a48cb2b4891ed3c66c71a3cf0b49c"
+sources = ["git+https://github.com/robjhyndman/weird.git#commit=6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"]
+target = "git/github/robjhyndman/weird/6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "28934906992a48cb2b4891ed3c66c71a3cf0b49c", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
 
 [[targets.packages]]
 package = "kernlab"
@@ -22568,10 +22568,10 @@ dependencies = [
     "Rcpp",
     "BH",
 ]
-sources = ["https://p3m.dev/cran/2026-07-06/bin/windows/contrib/4.6/anytime_0.3.13.zip"]
-target = "bin/windows/4.6/anytime_0.3.13-75adf404.zip"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/windows/contrib/4.6/anytime_0.3.13.zip"]
+target = "bin/windows/4.6/anytime_0.3.13-35decfab.zip"
 groups = ["main"]
-metadata = { RemoteHash = "8cb58bece2a164ac6232ba40c8050a7c160e9da5f0953148722abae8356f7715", RemoteLinkingToHashes = "BH@1.90.0-1=2e1fafb05938e81073561ae4892dc543ef15807e375e0ea8fa75e3ab79f0281b, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+metadata = { RemoteHash = "8cb58bece2a164ac6232ba40c8050a7c160e9da5f0953148722abae8356f7715", RemoteLinkingToHashes = "BH@1.93.0-1=8aa09ee282e965a33ab7e79991c7e96cb5045ed11adff9acc26f6efc8980fb95, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
 
 [[targets.packages]]
 package = "pracma"
@@ -22709,14 +22709,14 @@ metadata = { RemoteHash = "a1a9669438cb1e05fb0ced99ffedf8b47032ae95eae3f1daa1c5b
 
 [[targets.packages]]
 package = "BH"
-version = "1.90.0-1"
+version = "1.93.0-1"
 binary = true
 platform = "x86_64-w64-mingw32"
 dependencies = []
-sources = ["https://p3m.dev/cran/2025-12-15/bin/windows/contrib/4.6/BH_1.90.0-1.zip"]
-target = "bin/windows/4.6/BH_1.90.0-1-a2f4a6d1.zip"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/windows/contrib/4.6/BH_1.93.0-1.zip"]
+target = "bin/windows/4.6/BH_1.93.0-1-2226b750.zip"
 groups = ["main"]
-metadata = { RemoteHash = "2e1fafb05938e81073561ae4892dc543ef15807e375e0ea8fa75e3ab79f0281b" }
+metadata = { RemoteHash = "8aa09ee282e965a33ab7e79991c7e96cb5045ed11adff9acc26f6efc8980fb95" }
 
 [[targets.packages]]
 package = "vital"
@@ -24283,10 +24283,10 @@ dependencies = [
     "RcppArmadillo",
     "BH",
 ]
-sources = ["https://p3m.dev/cran/2026-11-23/bin/windows/contrib/4.6/mvnfast_0.2.8.zip"]
-target = "bin/windows/4.6/mvnfast_0.2.8-70ce866b.zip"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/windows/contrib/4.6/mvnfast_0.2.8.zip"]
+target = "bin/windows/4.6/mvnfast_0.2.8-ed91f611.zip"
 groups = ["main"]
-metadata = { RemoteHash = "8871e0ce54b87afc556fd94ca77c3db72dcbb8c245558287e0fe342e30eec9a0", RemoteLinkingToHashes = "BH@1.90.0-1=2e1fafb05938e81073561ae4892dc543ef15807e375e0ea8fa75e3ab79f0281b, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppArmadillo@15.8.0-1=24631f8898eaa18c207b78a39249a1112fadf2ccb643a7d45334fe769eac2bd7" }
+metadata = { RemoteHash = "8871e0ce54b87afc556fd94ca77c3db72dcbb8c245558287e0fe342e30eec9a0", RemoteLinkingToHashes = "BH@1.93.0-1=8aa09ee282e965a33ab7e79991c7e96cb5045ed11adff9acc26f6efc8980fb95, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppArmadillo@15.8.0-1=24631f8898eaa18c207b78a39249a1112fadf2ccb643a7d45334fe769eac2bd7" }
 
 [[targets.packages]]
 package = "sgeostat"
@@ -25113,10 +25113,10 @@ dependencies = [
     "evd",
     "vctrs",
 ]
-sources = ["git+https://github.com/robjhyndman/weird.git#commit=28934906992a48cb2b4891ed3c66c71a3cf0b49c"]
-target = "git/github/robjhyndman/weird/28934906992a48cb2b4891ed3c66c71a3cf0b49c"
+sources = ["git+https://github.com/robjhyndman/weird.git#commit=6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"]
+target = "git/github/robjhyndman/weird/6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "28934906992a48cb2b4891ed3c66c71a3cf0b49c", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
 
 [[targets.packages]]
 package = "kernlab"
