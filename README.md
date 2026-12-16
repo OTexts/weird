@@ -8,7 +8,7 @@ Source files for the open-source textbook by Rob J Hyndman, published at <https:
 
 - [R](https://www.r-project.org/) 4.6.1 or later
 - [Quarto](https://quarto.org/) (tested with 1.10)
-- [uvr](https://github.com/nbafrank/uvr), to install the R packages (see below)
+- [rig](https://github.com/r-lib/rig) 0.12 or later, to install the R packages (see below)
 - [Fira Sans](https://github.com/mozilla/Fira), installed as a system font: figures use it via `ragg`
 - `make`, `bash` and `perl`, to run the build and post-process the HTML
 - [pngquant](https://pngquant.org/), to reduce figures to 256 colours after rendering
@@ -19,18 +19,18 @@ If R packages are compiled from source, some need system libraries, such as libc
 
 The web fonts used on the site (Libron, Fira Sans and Hack) come with the [OTexts Quarto format](https://github.com/OTexts/quarto-otexts) in `_extensions/`, so they need not be installed.
 
-### R packages (uvr)
+### R packages (rig)
 
-Packages are listed in `uvr.toml` and pinned in `uvr.lock`. They install into `.uvr/library`, which `.Rprofile` puts on the library path.
+Packages are listed in `rproj.toml` and pinned in `rproj.lock`. They install into `.rvenv/lib`, which any R session started in the project directory uses (set up by `.Renviron` and `.rvenvlib/`).
 
 ```bash
-uvr sync              # install from uvr.lock
-uvr add <pkg>         # add a package
-uvr update            # update packages and the lockfile
-uvr doctor            # check which R is active
+rig proj sync         # install from rproj.lock
+rig proj add <pkg>    # add a package (<owner>/<repo> for GitHub)
+rig proj status       # check the lockfile and library are up to date
+make update           # update all packages and the lockfile
 ```
 
-Any R satisfying `r_version` in `uvr.toml` will do. `uvr sync` must build packages with the same R that Quarto runs (the first R on your PATH), or compiled packages such as igraph may fail to load. If you have more than one R installed, run `uvr r pin <version>` with the version Quarto uses. This writes `.r-version`, which is git-ignored because each machine pins its own R. Re-pin and run `uvr sync` after upgrading R. If a compiled package still fails, rebuild from source with `UVR_NO_BINARY=1 uvr sync`.
+`rig proj sync` installs packages for the R version recorded in `rproj.lock`, installing that R if necessary. Quarto uses the default R (the first on your PATH), which must have the same minor version, e.g. 4.6. To move to a new R release, install it, make it the default with `rig default <version>`, then run `make update`.
 
 ### Quarto
 
@@ -48,7 +48,7 @@ Always use `--to otexts-html`; plain `--to html` drops the OTexts styling. The p
 |-----------------|---------------------------------------------------------------|
 | `make build`    | Full render (default). Skips if no sources changed since last build |
 | `make preview`  | `quarto preview`                                              |
-| `make update`   | `uvr update && uvr sync` (reinstalling weird)                 |
+| `make update`   | Update the OTexts extension and the R packages                |
 | `make deploy`   | Build, then rsync `_book/` to otexts.com/weird                |
 | `make clean`    | Remove `_book`, `_freeze`, `*_cache`, `*_files`               |
 

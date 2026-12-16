@@ -1,8 +1,10 @@
 [project]
 name = "weird"
-r_version = ">=4.6.1"
+version = "0.1.0"
+type = "project"
 
 [dependencies]
+R = ">= 4.6.1"
 aplpack = "*"
 broom = "*"
 cellWise = "*"
@@ -66,8 +68,8 @@ tourr = "*"
 tsibble = "*"
 tsibbledata = "*"
 vital = "*"
-oddnet = { git = "sevvandi/oddnet" }
-otexts = { git = "OTexts/otexts" }
-weird = { git = "robjhyndman/weird" }
 FactoMineR = "*"
 reticulate = "*"
+oddnet = { git = "https://github.com/sevvandi/oddnet.git", ref = "sevvandi/oddnet" }
+otexts = { git = "https://github.com/OTexts/otexts.git", ref = "OTexts/otexts" }
+weird = { git = "https://github.com/robjhyndman/weird.git", ref = "robjhyndman/weird" }
