@@ -1,3 +1,49 @@
+# Image chapter rewrite
+
+## Progress
+
+**1. Problem framing**
+
+- [x] Distinguish semantic from low-level anomalies
+- [x] Distinguish clean from contaminated training data
+- [x] Show that pixel PCA is not shift-invariant
+
+**2. Pretrained embeddings**
+
+- [x] DINOv2 embeddings with Mahalanobis and kNN distances
+- [x] Mention standard descriptors, PaDiM and PatchCore
+- [ ] Surprisals applied to the embeddings
+- [ ] Move the cached embeddings from `rds/` to **weird**
+- [ ] Decide whether to replace the seven hand-crafted features with standard descriptors
+
+**3. Defect localisation (MVTec AD)**
+
+- [ ] Check that CC BY-NC-SA is compatible with **weird**
+- [ ] Patch-level or residual maps, with thresholds allowing for spatial correlation
+
+**4. Video**
+
+- [x] Say what the anomaly is (the abandoned bag, not the people)
+- [x] Low-rank + sparse decomposition (principal component pursuit)
+- [x] Abandoned-object rule, using a background estimated from past frames only
+- [x] Mention per-pixel mixture models (Stauffer & Grimson)
+- [ ] Demonstrate per-pixel mixtures with surprisals (optional)
+- [ ] Adaptive online background (running median or exponentially weighted)
+- [ ] Evaluate against the CDnet masks (needs the masks added to **weird**)
+
+**5. Comparisons**
+
+- [ ] Repeated plantings with AUROC or average precision
+- [ ] `surprisals_prob()` thresholds instead of the top 20
+- [ ] Probabilistic PCA link between score and orthogonal distances
+- [ ] Justify k = 10 on its merits, or drop GLOSH for the features
+
+**6. Prose**
+
+- [ ] Trim the image-by-image commentary (after item 5)
+
+## Original review
+
 1. Fix the problem framing Find anomalies inside an image, not just anomalous images.
    The introduction promises defect inspection and radiology, where the job is to find the scratch on an otherwise normal part, or the lesion on an otherwise normal scan.
    The Fashion-MNIST section only does whole-image detection, and planting other classes is "semantic novelty detection".
