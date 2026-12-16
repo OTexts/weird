@@ -38,7 +38,7 @@ There are three broad strategies.
 The first is to project the images onto a small number of principal components, and look for anomalies among the component scores and in the residuals.
 The second is to compute a small number of interpretable features from each image, and look for anomalies among the features, much as was done for time series features in @sec-weird-series.
 The third is to use a neural network, trained on a very large collection of other images, to convert each image into a vector of a few hundred numbers, and look for anomalies among these vectors.
-All three strategies are demonstrated on the same collection of images, using many of the multivariate methods from earlier chapters.
+All three strategies are demonstrated on the same collection of images, using many of the multivariate methods from earlier chapters, and are then compared.
 
 Video adds a time dimension: a video is a sequence of images (frames), usually taken by a fixed camera.
 At the end of the chapter, each frame is treated as an observation to find the frames in which something happens, and each frame is compared with a robust estimate of the static background to find where in the frame it happens.
@@ -293,13 +293,78 @@ The high-heeled sandal (image 25 in @fig-fashion) is an orthogonal outlier in bo
 A second sandal (image 26) lies just above the orthogonal distance cutoff.
 The ankle boots are spread across the classical map: one (image 21) is a clear bad leverage point, two (images 22 and 24) lie close to the corner where the cutoffs meet, and one (image 23) is a regular observation.
 
-### Comparing methods
+### Probabilistic principal components
+
+The outlier map uses two distances, each with its own cutoff.
+They can be combined into a single surprisal (@sec-surprisals) using **probabilistic principal component analysis**\ [@Tipping1999], which shows that the principal components arise from a Normal model.
+The model assumes that the $m$-dimensional observations have a multivariate Normal distribution, with variances $\lambda_1,\dots,\lambda_k$ in the directions of the first $k$ principal components, and the same variance $\sigma^2$ in each of the remaining $m-k$ directions.
+The estimate of $\sigma^2$ is the average variance of the components that have been left out.
+Under this model, the surprisal of observation $i$ is
+$$
+  s_i = \frac{1}{2}\left(\text{SD}_i^2 + \frac{\text{OD}_i^2}{\sigma^2}\right) + c,
+$$
+where $c$ is the same for every observation.
+
+```{r}
+#| label: fashion-ppca
+#| code-fold: false
+#| warning: false
+#| dependson: fashion-pca10
+
+# Distribution for the probabilistic PCA model
+dist_ppca <- function(p, X) {
+  A <- p@loadings
+  k <- ncol(A)
+  m <- ncol(X)
+  sigma2 <- (sum(apply(X, 2, var)) - sum(p@eigenvalues[1:k])) / (m - k)
+  Sigma <- A %*% diag(p@eigenvalues[1:k] - sigma2) %*% t(A) + diag(sigma2, m)
+  dist_multivariate_normal(mu = list(p@center), sigma = list(Sigma))
+}
+ppca <- dist_ppca(pca10, X)
+fashion_ppca <- fashion |>
+  select(id, label, planted) |>
+  mutate(
+    surprisal = surprisals(X, distribution = ppca),
+    prob = surprisals_prob(X, distribution = ppca, approximation = "gpd")
+  )
+fashion_ppca |>
+  filter(prob < 0.01) |>
+  arrange(prob)
+```
+
+```{r}
+#| label: fashion-ppca-check
+#| include: false
+#| dependson: fashion-ppca
+
+k10 <- 10
+sigma2 <- (sum(apply(X, 2, var)) - sum(pca10@eigenvalues[1:k10])) / (ncol(X) - k10)
+half_sum <- (pca10@sd^2 + pca10@od^2 / sigma2) / 2
+ppca_cor <- cor(fashion_ppca$surprisal, pca10@od, method = "spearman")
+chisq_flagged <- sum(pchisq(2 * half_sum, df = ncol(X), lower.tail = FALSE) < 0.01)
+ppca_flagged <- filter(fashion_ppca, prob < 0.01)
+stopifnot(
+  # The surprisal is half the sum of the scaled squared distances plus a constant
+  diff(range(fashion_ppca$surprisal - half_sum)) < 1e-6,
+  ppca_cor > 0.999,
+  chisq_flagged > 50,
+  between(nrow(ppca_flagged), 8, 12)
+)
+```
+
+Because there are only $k = 10$ terms in $\text{SD}_i^2$, but $m - k = `r ncol(X) - 10`$ residual directions contributing to $\text{OD}_i^2$, the surprisals here are almost entirely determined by the orthogonal distances: the median of $\text{SD}_i^2$ is `r round(median(pca10@sd^2))`, while the median of $\text{OD}_i^2/\sigma^2$ is `r round(median(pca10@od^2 / sigma2))`.
+
+The Normal model is not realistic for these images, as the intensities are bounded, and neighbouring residuals are strongly correlated.
+If the surprisal probabilities were computed directly from the model, `r chisq_flagged` of the images would have probabilities less than 0.01.
+So we have used the GPD approximation (@sec-approximate-surprisal-prob) instead, which needs the model only to provide a sensible ordering of the images.
+Then `r nrow(ppca_flagged)` images have surprisal probabilities less than 0.01, of which `r sum(ppca_flagged$planted)` are planted.
+Because the GPD is fitted to the surprisals of the same images, about 1% of them will have probabilities less than 0.01, whether or not they are real anomalies.
+
+### Other methods applied to the scores
 
 The scores live in a 10-dimensional space, so we can also apply any of the multivariate methods from @sec-distance-methods, @sec-density-methods and @sec-highdim to them.
-The function below computes seven of them for a matrix `W`, with larger values indicating more anomalous observations in every case.
+The function below computes six of them for a matrix `W`, with larger values indicating more anomalous observations in every case.
 Following @sec-robpca, the isolation forest is applied to the scores together with the orthogonal distances.
-We use 10 nearest neighbours for the kNN, LOF and GLOSH scores, rather than the 20 used in @sec-distance-methods.
-The smaller value is needed because the same function is used on the image features in @sec-image-features, where with 20 neighbours HDBSCAN finds no clusters, and GLOSH then gives every observation a score of 1.
 
 ```{r}
 #| label: mclust
@@ -313,9 +378,9 @@ library(mclust)
 ```{r}
 #| label: fashion-methods
 #| code-fold: false
-#| dependson: fashion-pca10
+#| dependson: [fashion-pca10, fashion-ppca]
 
-anomaly_scores <- function(W, od = NULL, k = 10) {
+anomaly_scores <- function(W, od = NULL, k = 20) {
   set.seed(1967)
   gmm <- Mclust(W, verbose = FALSE) |> dist_mclust()
   iso_data <- as_tibble(W)
@@ -325,7 +390,6 @@ anomaly_scores <- function(W, od = NULL, k = 10) {
   tibble(
     kNN = dbscan::kNNdist(W, k = k),
     LOF = lof_scores(W, k = k),
-    GLOSH = glosh_scores(W, k = k),
     `Isolation forest` = predict(
       isotree::isolation.forest(iso_data, seed = 1967),
       iso_data
@@ -340,148 +404,25 @@ pca_methods <- anomaly_scores(pca10$scores, od = pca10$od) |>
     `Score distance` = pca10$sd,
     `Orthogonal distance` = pca10$od,
     `ROBPCA OD` = robpca10$od,
+    `PPCA surprisal` = fashion_ppca$surprisal,
     .before = 1
   )
 ```
 
-To compare the methods, we convert each set of scores to ranks (1 = most anomalous), and count how many of the ten planted images are among the 20 most anomalous images.
+@fig-fashion-top shows the ten most anomalous images for each method, with the planted images outlined.
 
 ```{r}
 #| label: fashion-method-ranks
-#| code-fold: false
 #| dependson: fashion-methods
 
+# Ranks of each set of scores (1 = most anomalous)
 method_ranks <- function(scores) {
   scores |>
     mutate(across(everything(), \(x) rank(-x, ties.method = "min"))) |>
     bind_cols(fashion |> select(id, label, planted))
 }
-planted_found <- function(ranks, top = 20) {
-  ranks |>
-    filter(planted) |>
-    summarise(across(-c(id, label, planted), \(x) sum(x <= top))) |>
-    tidyr::pivot_longer(
-      everything(),
-      names_to = "Method",
-      values_to = "Planted"
-    )
-}
 pca_ranks <- method_ranks(pca_methods)
-planted_found(pca_ranks) |> arrange(desc(Planted))
 ```
-
-```{r}
-#| label: fashion-method-ranks-check
-#| include: false
-#| dependson: fashion-method-ranks
-
-found <- planted_found(pca_ranks)
-found <- setNames(found$Planted, found$Method)
-stopifnot(
-  found["ROBPCA OD"] == 7,
-  found["Score distance"] == 6,
-  found["LOF"] == 4,
-  found["GMM surprisal"] == 4,
-  max(found) == 7,
-  min(found) == 4
-)
-# Bags and trousers in the top 20 of every method except GMM, which misses the trousers
-bt <- pca_ranks |> filter(label %in% c("Bag", "Trousers"))
-stopifnot(
-  all(as.matrix(bt |> select(-c(id, label, planted, `GMM surprisal`))) <= 20),
-  bt$`GMM surprisal`[bt$label == "Trousers"] > 20
-)
-# The sandals other than the high-heeled one are in no top 20
-stopifnot(all(
-  as.matrix(
-    pca_ranks |> filter(id %in% c(9422, 3961)) |> select(-c(id, label, planted))
-  ) >
-    20
-))
-# Overlap of top 10s: score distance, kNN, GLOSH, isolation forest and Stahel-Donoho
-# share at least 5 in every pair (kNN and GLOSH identical); LOF and GMM share at most 4
-top10 <- sapply(
-  setdiff(names(pca_ranks), c("id", "label", "planted")),
-  \(x) pca_ranks$id[order(pca_ranks[[x]])[1:10]]
-)
-overlap <- function(a, b) length(intersect(top10[, a], top10[, b]))
-agree <- c(
-  "Score distance",
-  "kNN",
-  "GLOSH",
-  "Isolation forest",
-  "Stahel-Donoho"
-)
-stopifnot(
-  all(combn(agree, 2, \(x) overlap(x[1], x[2])) >= 5),
-  overlap("kNN", "GLOSH") == 10,
-  all(
-    sapply(c("LOF", "GMM surprisal"), \(a) {
-      sapply(setdiff(colnames(top10), a), \(b) overlap(a, b))
-    }) <=
-      4
-  )
-)
-# Only the trousers and one bag are in the LOF top 10
-lof_top <- pca_ranks |> filter(planted, LOF <= 10)
-stopifnot(identical(sort(as.character(lof_top$label)), c("Bag", "Trousers")))
-# The high-heeled sandal (id 2544) is found by orthogonal distance but not score distance
-heel <- pca_ranks |> filter(id == 2544)
-stopifnot(heel$`Orthogonal distance` <= 10, heel$`Score distance` > 100)
-# Every method finds 1-3 of the 4 ankle boots
-boots_found <- pca_ranks |>
-  filter(label == "Ankle boot") |>
-  summarise(across(-c(id, label, planted), \(x) sum(x <= 20)))
-stopifnot(all(boots_found >= 1 & boots_found <= 3))
-# Ankle boot 9968 is missed by every method
-stopifnot(all(
-  as.matrix(pca_ranks |> filter(id == 9968) |> select(-c(id, label, planted))) >
-    100
-))
-```
-
-```{r}
-#| label: fashion-gmm-check
-#| include: false
-#| dependson: [fashion-pca10, fashion-method-ranks]
-
-set.seed(1967)
-gmm_fit <- Mclust(pca10$scores, verbose = FALSE)
-cls <- gmm_fit$classification
-bag_cls <- unique(cls[fashion$label == "Bag"])
-gmm_bag_size <- sum(cls == bag_cls)
-stopifnot(
-  length(bag_cls) == 1,
-  sum(cls[fashion$label == "Ankle boot"] == bag_cls) == 3,
-  cor(pca_fashion$scores[, 1], rowMeans(X)) > 0.8,
-  mean(pca_fashion$loadings[, 1] > 0) > 0.8
-)
-# Under GMM, the bags rank below four sneakers, and two of the three ankle boots
-# in their component are outside the top 20
-gmm_rank <- pca_ranks$`GMM surprisal`
-stopifnot(
-  min(gmm_rank[fashion$label == "Bag"]) == 5,
-  all(!fashion$planted[gmm_rank <= 4]),
-  sum(gmm_rank[fashion$label == "Ankle boot" & cls == bag_cls] > 20) == 2
-)
-```
-
-Every method finds between `r min(found)` and `r max(found)` of the planted images.
-Apart from the GMM surprisals, which miss the trousers, all methods put the two bags and the trousers in their top 20, and each method finds between one and three of the four ankle boots.
-The sandals are harder to find: the high-heeled sandal is an orthogonal outlier, so methods that use only the scores miss it, while the orthogonal distances, and the isolation forest which uses them, find it.
-The other two sandals are not in any method's top 20: image 26 is about the same size, shape and darkness as a sneaker, while image 27 has thin straps and little dark area, so most of its pixels match the pale background of a sneaker image.
-Ankle boot 23, a regular observation in the classical outlier map, is not in the top 100 for any method; it has a low profile and a pale sole, and looks much like a high-top sneaker.
-
-The results from ROBPCA, the isolation forest, and the Stahel--Donoho outlyingness depend on random subsets or random directions.
-Refitting with other seeds changes the number of planted images in their top 20 by at most one.
-
-@fig-fashion-top shows the ten most anomalous images for each method, with the planted images outlined.
-Most of the unplanted images are unusual sneakers: high-tops, wedge heels, and sneakers with bold contrasting patterns.
-Score distance, kNN, GLOSH, the isolation forest and Stahel--Donoho outlyingness largely agree: every pair of them shares at least five of their ten most anomalous images, and kNN and GLOSH have the same top ten.
-LOF and the GMM surprisals behave differently, sharing at most four of their top ten with any other method.
-Most of the planted images lie in the sparse outer region of the score distribution (@fig-fashion-pc12), where the sneakers that surround them are also sparse, so their local density relative to their neighbours (which is what LOF measures) is not unusual; only the trousers and one bag are in the LOF top ten.
-The Gaussian mixture model chosen by `Mclust()` has `r gmm_fit$G` components, one of which (with `r gmm_bag_size` images) covers the dark region containing the two bags and three of the ankle boots.
-So these images are not in a region of especially low density under the fitted mixture: the two bags rank below four sneakers, and two of the three ankle boots in that component are outside the top 20.
 
 ```{r}
 #| label: fig-fashion-top
@@ -533,6 +474,45 @@ plot_top <- function(ranks, top = 10) {
 }
 plot_top(pca_ranks)
 ```
+
+```{r}
+#| label: fashion-gmm-check
+#| include: false
+#| dependson: [fashion-pca10, fashion-method-ranks]
+
+set.seed(1967)
+gmm_fit <- Mclust(pca10$scores, verbose = FALSE)
+cls <- gmm_fit$classification
+bag_cls <- unique(cls[fashion$label == "Bag"])
+gmm_bag_size <- sum(cls == bag_cls)
+top10 <- sapply(
+  setdiff(names(pca_ranks), c("id", "label", "planted")),
+  \(x) pca_ranks$id[order(pca_ranks[[x]])[1:10]]
+)
+in_all <- Reduce(intersect, as.data.frame(top10))
+# Compare with a GMM fitted to the sneakers alone
+gmm_clean <- Mclust(pca10$scores[!fashion$planted, ], verbose = FALSE)
+gmm_s <- surprisals(pca10$scores, distribution = dist_mclust(gmm_fit))
+gmm_clean_s <- surprisals(pca10$scores, distribution = dist_mclust(gmm_clean))
+bags <- fashion$label == "Bag"
+stopifnot(
+  length(bag_cls) == 1,
+  all(gmm_s[bags] + 5 < gmm_clean_s[bags]),
+  sum(cls[fashion$label == "Ankle boot"] == bag_cls) == 3,
+  cor(pca_fashion$scores[, 1], rowMeans(X)) > 0.8,
+  mean(pca_fashion$loadings[, 1] > 0) > 0.8,
+  # The methods have few of their top ten in common
+  length(in_all) <= 2,
+  length(unique(c(top10))) >= 30
+)
+```
+
+Most of the unplanted images are unusual sneakers: high-tops, wedge heels, and sneakers with bold contrasting patterns.
+The methods often disagree: between them, they have `r length(unique(c(top10)))` different images in their top tens.
+
+The Gaussian mixture model shows a danger of fitting a flexible model to contaminated data.
+The model chosen by `Mclust()` has `r gmm_fit$G` components, one of which (with `r gmm_bag_size` images) covers the dark region containing the two bags and three of the ankle boots.
+So these anomalies have influenced the fitted distribution: the average surprisal of the two bags is `r round(mean(gmm_s[bags]))`, but it would be `r round(mean(gmm_clean_s[bags]))` if the model had been fitted to the sneakers alone.
 
 ### Shifted images {#sec-image-shift}
 
@@ -677,7 +657,6 @@ Z <- mvscale(features)
 feature_methods <- anomaly_scores(as.matrix(Z)) |>
   mutate(Mahalanobis = sqrt(rowSums(Z^2)), .before = 1)
 feature_ranks <- method_ranks(feature_methods)
-planted_found(feature_ranks)
 ```
 
 ```{r}
@@ -685,79 +664,49 @@ planted_found(feature_ranks)
 #| include: false
 #| dependson: fashion-feature-methods
 
-found_f <- planted_found(feature_ranks)
-stopifnot(all(found_f$Planted == 5))
-fr <- feature_ranks |> select(-c(id, label, planted)) |> as.matrix()
-# Trousers top for every method; high-heeled sandal and both bags in every top 20
-stopifnot(
-  all(fr[feature_ranks$label == "Trousers", ] == 1),
-  all(fr[feature_ranks$id %in% c(2544, 3153, 9822), ] <= 20)
-)
-# Only the first ankle boot (3311) is in any top 20; ankle boot 9968 is not in any top 100
-boots <- feature_ranks$label == "Ankle boot"
-stopifnot(
-  all(fr[feature_ranks$id == 3311, ] <= 20),
-  all(fr[boots & feature_ranks$id != 3311, ] > 20),
-  all(fr[feature_ranks$id == 9968, ] > 100)
-)
-# Robust z-scores of each feature, relative to the sneakers
-# (Z is rotated by mvscale(), so its columns are not the features themselves)
 sneaker <- !fashion$planted
-rz <- sapply(features, \(x) {
-  (x - median(x[sneaker])) / robustbase::s_Qn(x[sneaker])
-})
-# Trousers and high-heeled sandal taller than wide, unlike any sneaker;
-# bags and ankle boot 3311 cover more of the image than any sneaker;
-# the other ankle boots are no taller than the tallest sneaker
 idx <- \(ids) match(ids, fashion$id)
 stopifnot(
+  # Trousers and high-heeled sandal taller than wide, unlike any sneaker
   all(features$aspect[idx(c(4584, 2544))] > 1),
   max(features$aspect[sneaker]) < 1,
-  all(features$area[idx(c(3153, 9822, 3311))] > max(features$area[sneaker])),
-  all(features$aspect[idx(c(2181, 9968, 1537))] < max(features$aspect[sneaker]))
+  # Bags cover more of the image than any sneaker
+  all(features$area[idx(c(3153, 9822))] > max(features$area[sneaker])),
+  # Three of the four ankle boots are no taller than the tallest sneaker
+  all(features$aspect[idx(c(2181, 9968, 1537))] < max(features$aspect[sneaker])),
+  # The trousers are ranked first by every method
+  all(
+    feature_ranks |>
+      filter(label == "Trousers") |>
+      select(-c(id, label, planted)) ==
+      1
+  )
 )
 # Nearly 90% of the sneakers span the full width of the image
 width <- apply(fashion$pixels / 255 > 0.1, 1, \(x) {
   sum(colSums(matrix(x, 28, 28, byrow = TRUE)) > 0)
 })
 stopifnot(between(mean(width[sneaker] == 28), 0.85, 0.9))
-# Unplanted images in the top 10 of each method, as shown in fig-feature-top
-methods <- setdiff(names(feature_ranks), c("id", "label", "planted"))
-top_unplanted <- lapply(methods, \(x) {
-  o <- order(feature_ranks[[x]])[1:10]
-  feature_ranks$id[o][!feature_ranks$planted[o]]
-})
-shown_ids <- unique(unlist(top_unplanted))
-n_methods <- sapply(shown_ids, \(id) sum(sapply(top_unplanted, \(t) id %in% t)))
-# Most have low entropy; some are pale, others dark
-stopifnot(
-  mean(rz[idx(shown_ids), "entropy"] < -2) > 0.5,
-  any(rz[idx(shown_ids), "darkness"] < -2),
-  any(rz[idx(shown_ids), "darkness"] > 1.5)
+# The very pale sneakers in the top tens have below-median orthogonal distances
+rz <- (features$darkness - median(features$darkness[sneaker])) /
+  robustbase::s_Qn(features$darkness[sneaker])
+f_top <- sapply(
+  setdiff(names(feature_ranks), c("id", "label", "planted")),
+  \(x) feature_ranks$id[order(feature_ranks[[x]])[1:10]]
 )
-# Five images found by at least five methods; four of them very pale
-common <- shown_ids[n_methods >= 5]
-pale <- common[rz[idx(common), "darkness"] < -2]
-stopifnot(length(common) == 5, length(pale) == 4)
-# The pale ones: first PC scores not extreme, below-median orthogonal distances,
-# and the two palest among the best reconstructed of all images
-palest <- pale[order(rz[idx(pale), "darkness"])[1:2]]
+n_top <- table(f_top)
+pale <- intersect(as.integer(names(n_top)[n_top >= 4]), fashion$id[sneaker & rz < -2])
 stopifnot(
-  all(rank(pca_fashion$scores[, 1])[idx(pale)] > 50),
-  all(pca_ranks$`Orthogonal distance`[idx(pale)] > nrow(fashion) / 2),
-  all(pca_ranks$`Orthogonal distance`[idx(palest)] > nrow(fashion) - 20)
+  length(pale) >= 3,
+  all(pca_ranks$`Orthogonal distance`[idx(pale)] > nrow(fashion) / 2)
 )
 ```
 
-Every method finds the same five planted images: the trousers (which are the most anomalous image for every method), the high-heeled sandal, the two bags, and one ankle boot.
-The trousers are much taller than they are wide, and the high-heeled sandal is also taller than it is wide, unlike any sneaker.
-The two bags and ankle boot 21 cover more of the image than any sneaker.
-The other three ankle boots are no taller than the tallest high-top sneakers, and none of the seven features separates them clearly from the sneakers.
-
-@fig-feature-top shows that the features also pick out different unplanted images from those found using the principal components.
-Most of these have unusually uniform intensities, and so low `entropy`; some are very pale, and others are dark all over.
-Four of the five unplanted images found by at least five of the eight methods are very pale sneakers.
-These were not unusual on the principal components: their scores on the first component are not extreme, as many sneakers are paler on that measure, and their orthogonal distances are below the median, with the two palest among the best reconstructed of all the images.
+@fig-feature-top shows the ten most anomalous images for each method.
+Because each feature has a simple meaning, it is easy to see why an image is unusual.
+The trousers, which are ranked first by every method, are much taller than they are wide, unlike any sneaker, while the bags cover more of the image than any sneaker.
+Several of the unplanted images are very pale sneakers.
+Most of the methods applied to the principal components did not find these, as their orthogonal distances are smaller than average.
 
 ```{r}
 #| label: fig-feature-top
@@ -832,7 +781,8 @@ shifted_dino <- lapply(0:4, \(s) {
 #| include: false
 #| dependson: fashion-shift
 
-dino_embeddings <- local({
+# Load the network and return a function to compute embeddings
+load_embed_images <- function() {
   library(reticulate)
   py_require(c("torch", "transformers"))
   torch <- import("torch")
@@ -853,6 +803,10 @@ dino_embeddings <- local({
     }) |>
       do.call(what = rbind)
   }
+  embed_images
+}
+dino_embeddings <- local({
+  embed_images <- load_embed_images()
   list(
     fashion = embed_images(fashion$pixels),
     shifted = lapply(0:4, \(s) {
@@ -876,7 +830,7 @@ $$
 $$
 a weighted average of $\bm{S}$ and a multiple $\mu$ of the identity matrix, with $\mu$ equal to the average variance.
 The weight $\delta$ is estimated from the data, and is large when $\bm{S}$ is estimated imprecisely relative to how far it is from $\mu\bm{I}$.
-The second method is the distance of each embedding to its $k$th nearest neighbour\ [@Roth2022], with $k = 10$ as before.
+The second method is the distance of each embedding to its $k$th nearest neighbour\ [@Roth2022], with $k = 20$ as before.
 
 ```{r}
 #| label: fashion-dino-methods
@@ -898,84 +852,57 @@ dino_centre <- colMeans(fashion_dino)
 dino_cov <- lw_cov(fashion_dino)
 dino_methods <- tibble(
   Mahalanobis = sqrt(mahalanobis(fashion_dino, dino_centre, dino_cov)),
-  kNN = dbscan::kNNdist(fashion_dino, k = 10)
+  kNN = dbscan::kNNdist(fashion_dino, k = 20)
 )
 dino_ranks <- method_ranks(dino_methods)
-planted_found(dino_ranks)
 ```
 
 The estimated weight is $\delta = `r round(attr(dino_cov, "delta"), 3)`$, so only a little shrinkage is applied, but it is enough to make $\hat{\bm{\Sigma}}$ invertible.
 
-@tbl-planted-ranks compares the ranks of the planted images under these two methods with their ranks under the best of the methods applied to the pixels and features.
+The Mahalanobis distances give the same ordering as the surprisals from a multivariate Normal distribution with covariance matrix $\hat{\bm{\Sigma}}$, so we can compute surprisal probabilities as we did for the principal components.
 
 ```{r}
-#| label: tbl-planted-ranks
-#| dependson: [fashion-dino-methods, fashion-feature-methods]
-#| tbl-cap: >-
-#|   Ranks of the planted images (1 = most anomalous of the 1010 images), numbered as in @fig-fashion.
-#|   Pixels: robust orthogonal distance from ten principal components.
-#|   Features: robust Mahalanobis distance of the seven image features.
+#| label: fashion-dino-prob
+#| code-fold: false
+#| warning: false
+#| dependson: fashion-dino-methods
 
-tibble(
-  Image = 20 + seq_len(sum(fashion$planted)),
-  Label = fashion$label[fashion$planted],
-  Pixels = pca_ranks$`ROBPCA OD`[fashion$planted],
-  Features = feature_ranks$Mahalanobis[fashion$planted],
-  `DINOv2 Mahalanobis` = dino_ranks$Mahalanobis[fashion$planted],
-  `DINOv2 kNN` = dino_ranks$kNN[fashion$planted]
-) |>
-  knitr::kable()
+dino_normal <- dist_multivariate_normal(
+  mu = list(dino_centre),
+  sigma = list(unclass(dino_cov))
+)
+fashion |>
+  select(id, label, planted) |>
+  mutate(
+    prob = surprisals_prob(
+      fashion_dino,
+      distribution = dino_normal,
+      approximation = "gpd"
+    )
+  ) |>
+  filter(prob < 0.01) |>
+  arrange(prob)
 ```
 
 ```{r}
 #| label: fashion-dino-check
 #| include: false
-#| dependson: [fashion-dino-methods, fashion-feature-methods, fig-fashion]
+#| dependson: [fashion-dino-methods, fashion-dino-prob]
 
-found_d <- planted_found(dino_ranks)
-found_d <- setNames(found_d$Planted, found_d$Method)
-dr <- \(id, m = "Mahalanobis") dino_ranks[[m]][match(id, fashion$id)]
-pr <- \(id) pca_ranks[match(id, fashion$id), ] |>
-  select(-c(id, label, planted)) |>
-  as.matrix()
-fr <- \(id) feature_ranks[match(id, feature_ranks$id), ] |>
-  select(-c(id, label, planted)) |>
-  as.matrix()
 ev <- eigen(cov(fashion_dino), symmetric = TRUE, only.values = TRUE)$values
 stopifnot(
   # Sample covariance singular (one zero eigenvalue); a little shrinkage
   ev[384] < 1e-8 * ev[1],
   ev[383] > 1e-5 * ev[1],
   between(attr(dino_cov, "delta"), 0.01, 0.05),
-  # Planted images 21-30 are rows of fashion$planted in order
-  identical(match(which(fashion$planted), shown), 21:30),
-  found_d["Mahalanobis"] == 7,
-  found_d["Mahalanobis"] == max(found, found_f$Planted),
-  found_d["kNN"] == 5,
-  all(dr(fashion$id[fashion$label == "Ankle boot"], "kNN") > 20),
-  # Strappy sandal 3961 (image 27): top 10 for DINOv2 Mahalanobis, no pixel or
-  # feature method has it in the top 20
-  dr(3961) <= 10,
-  all(pr(3961) > 20),
-  all(fr(3961) > 20),
-  # Ankle boot 9968 (image 23): outside top 100 for all pixel methods, top 50 here
-  all(pr(9968) > 100),
-  dr(9968) <= 50,
-  # Sandal 9422 (image 26) still missed
-  dr(9422) > 20,
-  # Five planted and five unplanted images in the DINOv2 Mahalanobis top 10
-  sum(dino_ranks$planted[dino_ranks$Mahalanobis <= 10]) == 5
+  # Surprisals and Mahalanobis distances have the same order
+  cor(
+    surprisals(fashion_dino, distribution = dino_normal),
+    dino_methods$Mahalanobis,
+    method = "spearman"
+  ) > 0.999999
 )
 ```
-
-The Mahalanobis distances of the embeddings find `r found_d["Mahalanobis"]` of the planted images in their top 20, as many as the best method using the pixels.
-But they find a different set of anomalies.
-The strappy sandal (image 27), which no method using the pixels or the features put in its top 20, has rank `r dr(3961)`.
-The ankle boot that looks like a high-top sneaker (image 23), which was outside the top 100 for every method using the pixels, has rank `r dr(9968)`.
-These two images have pixels that are similar to those of a sneaker, but they show a different kind of object.
-The network has learned from its training images which details (straps, heels, laces, soles) distinguish one kind of object from another, so their embeddings are far from those of the sneakers.
-In the terms used at the start of the chapter, the embeddings are better at finding semantic anomalies than the pixels are.
-The nearest neighbour distances find only `r found_d["kNN"]` of the planted images, missing all four ankle boots.
 
 @fig-dino-top shows the ten most anomalous images for each method.
 The unplanted images include sneakers with bold patterns, very pale sneakers, and a high-top with a wedge heel.
@@ -1054,6 +981,303 @@ Either way, the result is a map showing how anomalous each part of an image is.
 
 The price of using embeddings is that it is even harder to explain why an image is anomalous than with principal components.
 Each of the 384 numbers in an embedding is a complicated function of all the pixels, with no simple interpretation.
+
+## Comparing the strategies {#sec-image-comparison}
+
+The planted images can be used to compare the methods, because we know that they are anomalies.
+But our data contain only ten of them, and some images from the other classes are much easier to distinguish from sneakers than others, so the results will depend on which ten images happened to be chosen.
+So we repeat the analysis 200 times.
+Each time, we keep the same 1000 sneakers, but randomly choose a different set of four ankle boots, three sandals, two bags and one pair of trousers from the 4000 images of those classes in the test set.
+Every step is repeated for each new data set, including the principal components and the robust scaling of the features.
+
+A comparison that does not depend on a threshold is the **area under the receiver operating characteristic curve** (AUROC), which is the probability that a randomly chosen anomaly has a larger score than a randomly chosen non-anomaly\ [@Hanley1982].
+It equals 1 if all the anomalies have larger scores than all the other observations, and is about 0.5 if the scores are unrelated to whether the observations are anomalies.
+Suppose there are $a$ anomalies and $b$ other observations, and let $r_1 < \dots < r_a$ be the ranks of the anomalies among all the observations, with rank 1 being the most anomalous.
+Then
+$$
+  \text{AUROC} = 1 - \frac{1}{ab}\left(\sum_{j=1}^a r_j - \frac{a(a+1)}{2}\right).
+$$
+When anomalies are rare, the AUROC can be close to 1 even when the top of the list contains more false alarms than anomalies.
+With 1000 sneakers, an anomaly that ranks below 50 of them still has a larger score than 95% of them.
+So we also compute the **average precision**,
+$$
+  \text{AP} = \frac{1}{a} \sum_{j=1}^a \frac{j}{r_j}.
+$$
+Here $j/r_j$ is the proportion of the $r_j$ most anomalous observations that are known anomalies.
+
+The `fetch_fashion_mnist()` function in the **`weird`** package downloads the 10,000 images in the test set, with the same `id` values as in `fashion`.
+We keep the five classes that are needed, and compute the features for each image.
+
+```{r}
+#| label: planting-data
+#| code-fold: false
+#| dependson: fashion-features
+
+n_planted <- c(`Ankle boot` = 4, Sandal = 3, Bag = 2, Trousers = 1)
+mnist <- fetch_fashion_mnist() |>
+  filter(label %in% c("Sneaker", names(n_planted)))
+mnist_features <- lapply(seq_len(nrow(mnist)), \(i) {
+  image_features(mnist$pixels[i, ])
+}) |>
+  bind_rows()
+```
+
+The following function carries out the analysis for one set of planted images, and returns the ranks of the planted images for each method.
+
+```{r}
+#| label: planting-function
+#| dependson: [planting-data, fashion-methods, fashion-dino-methods]
+
+one_planting <- function(r) {
+  # Choose the planted images, and put them after the sneakers
+  set.seed(r)
+  planted <- lapply(names(n_planted), \(x) {
+    sample(which(mnist$label == x), n_planted[x])
+  }) |>
+    unlist()
+  i <- c(which(mnist$label == "Sneaker"), planted)
+  # Principal components of pixels
+  X <- mnist$pixels[i, ] / 255
+  X <- X[, apply(X, 2, sd) > 0]
+  pca <- PcaClassic(X, k = 10)
+  set.seed(1967)
+  robpca <- PcaHubert(X, k = 10)
+  sigma2 <- (sum(apply(X, 2, var)) - sum(pca@eigenvalues[1:10])) / (ncol(X) - 10)
+  from_pixels <- anomaly_scores(pca@scores, od = pca@od) |>
+    mutate(
+      `Score distance` = pca@sd,
+      `Orthogonal distance` = pca@od,
+      `ROBPCA OD` = robpca@od,
+      # Omitting the constant, which does not affect the ranks
+      `PPCA surprisal` = (pca@sd^2 + pca@od^2 / sigma2) / 2
+    )
+  # Features
+  Z <- mvscale(mnist_features[i, ])
+  from_features <- anomaly_scores(as.matrix(Z)) |>
+    mutate(Mahalanobis = sqrt(rowSums(Z^2)))
+  # Embeddings
+  E <- mnist_dino[i, ]
+  from_embeddings <- tibble(
+    Mahalanobis = sqrt(mahalanobis(E, colMeans(E), lw_cov(E))),
+    kNN = dbscan::kNNdist(E, k = 20)
+  )
+  # Ranks of the planted images (1 = most anomalous)
+  list(
+    Pixels = from_pixels,
+    Features = from_features,
+    Embeddings = from_embeddings
+  ) |>
+    lapply(\(scores) {
+      scores |>
+        mutate(across(everything(), \(x) rank(-x)), label = mnist$label[i]) |>
+        slice_tail(n = length(planted)) |>
+        tidyr::pivot_longer(-label, names_to = "method", values_to = "rank")
+    }) |>
+    bind_rows(.id = "strategy") |>
+    mutate(planting = r)
+}
+```
+
+Finally, we compute the embeddings of all `r nrow(mnist)` images, and apply the function to 200 sets of planted images.
+
+```{r}
+#| label: fashion-plantings-display
+#| eval: false
+#| code-fold: false
+
+mnist_dino <- embed_images(mnist$pixels)
+# Use several R processes, each with a single linear algebra thread
+Sys.setenv(OPENBLAS_NUM_THREADS = 1, OMP_NUM_THREADS = 1)
+cl <- parallel::makePSOCKcluster(max(1, parallel::detectCores() - 4))
+invisible(parallel::clusterEvalQ(cl, {
+  library(weird)
+  library(rrcov)
+  library(mclust)
+}))
+parallel::clusterExport(
+  cl,
+  c("mnist", "mnist_features", "mnist_dino", "n_planted", "anomaly_scores", "lw_cov")
+)
+plantings <- parallel::parLapplyLB(cl, 1:200, one_planting) |>
+  bind_rows()
+parallel::stopCluster(cl)
+```
+
+```{r}
+#| label: fashion-plantings
+#| include: false
+#| dependson: [planting-data, planting-function, fashion-dino]
+
+plantings <- local({
+  mnist_dino <<- load_embed_images()(mnist$pixels)
+  # Use several R processes, each with a single linear algebra thread
+  Sys.setenv(OPENBLAS_NUM_THREADS = 1, OMP_NUM_THREADS = 1)
+  cl <- parallel::makePSOCKcluster(max(1, parallel::detectCores() - 4))
+  invisible(parallel::clusterEvalQ(cl, {
+    library(weird)
+    library(rrcov)
+    library(mclust)
+  }))
+  parallel::clusterExport(
+    cl,
+    c("mnist", "mnist_features", "mnist_dino", "n_planted", "anomaly_scores", "lw_cov")
+  )
+  out <- parallel::parLapplyLB(cl, 1:200, one_planting) |>
+    bind_rows()
+  parallel::stopCluster(cl)
+  Sys.unsetenv(c("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"))
+  out
+}) |>
+  cache("fashion_plantings")
+```
+
+```{r}
+#| label: fig-plantings
+#| dependson: fashion-plantings
+#| fig-asp: 0.85
+#| fig-cap: >-
+#|   AUROC and average precision for 200 random sets of ten planted images, with methods ordered by their mean AUROC within each strategy.
+
+n_anomalies <- 10
+n_others <- 1000
+planting_results <- plantings |>
+  group_by(strategy, method, planting) |>
+  summarise(
+    AUROC = 1 -
+      (sum(rank) - n_anomalies * (n_anomalies + 1) / 2) /
+        (n_anomalies * n_others),
+    `Average precision` = mean(seq_len(n_anomalies) / sort(rank)),
+    .groups = "drop"
+  ) |>
+  mutate(
+    strategy = factor(strategy, levels = c("Pixels", "Features", "Embeddings")),
+    name = reorder(paste(method, strategy, sep = "___"), AUROC)
+  )
+planting_results |>
+  tidyr::pivot_longer(c(AUROC, `Average precision`), names_to = "measure") |>
+  ggplot(aes(x = value, y = name)) +
+  geom_boxplot(outlier.size = 0.5) +
+  facet_grid(strategy ~ measure, scales = "free", space = "free_y") +
+  scale_y_discrete(labels = \(x) sub("___.*", "", x)) +
+  labs(x = NULL, y = NULL) +
+  theme(strip.text.y = element_text(angle = 0))
+```
+
+```{r}
+#| label: fashion-plantings-check
+#| include: false
+#| dependson: fig-plantings
+
+pr_mean <- planting_results |>
+  group_by(strategy, method) |>
+  summarise(
+    lo = quantile(AUROC, 0.05),
+    hi = quantile(AUROC, 0.95),
+    AUROC = mean(AUROC),
+    AP = mean(`Average precision`),
+    .groups = "drop"
+  ) |>
+  arrange(desc(AUROC))
+get_mean <- \(s, m, x = "AUROC") pr_mean[[x]][pr_mean$strategy == s & pr_mean$method == m]
+get_all <- \(s, m) {
+  planting_results |>
+    filter(strategy == s, method == m) |>
+    arrange(planting) |>
+    pull(AUROC)
+}
+dino_v_rob <- get_all("Embeddings", "Mahalanobis") - get_all("Pixels", "ROBPCA OD")
+dino_v_features <- get_all("Embeddings", "Mahalanobis") - get_all("Features", "kNN")
+stopifnot(
+  nrow(planting_results) == 200 * nrow(pr_mean),
+  # Embeddings with Mahalanobis best on average, followed by ROBPCA OD and embedding kNN
+  pr_mean$strategy[1] == "Embeddings" && pr_mean$method[1] == "Mahalanobis",
+  setequal(pr_mean$method[2:3], c("ROBPCA OD", "kNN")),
+  # The two embedding methods have the best average precision
+  all(order(-pr_mean$AP)[1:2] %in% which(pr_mean$strategy == "Embeddings")),
+  # Residual-based methods and the isolation forest are the five best for pixels
+  setequal(
+    head(pr_mean$method[pr_mean$strategy == "Pixels"], 4),
+    c("ROBPCA OD", "PPCA surprisal", "Orthogonal distance", "Isolation forest")
+  ),
+  # kNN and LOF are the best methods for the features on both measures
+  setequal(head(pr_mean$method[pr_mean$strategy == "Features"], 2), c("kNN", "LOF")),
+  with(
+    filter(pr_mean, strategy == "Features"),
+    setequal(method[order(-AP)][1:2], c("kNN", "LOF"))
+  ),
+  get_mean("Pixels", "ROBPCA OD", "AP") < get_mean("Pixels", "Orthogonal distance", "AP"),
+  # The range for one method is wider than most differences between methods
+  with(pr_mean, median(hi - lo)) > diff(range(pr_mean$AUROC))
+)
+```
+
+@fig-plantings shows the results.
+The variation between plantings is large: the AUROC of the ROBPCA orthogonal distances, for example, is between `r sprintf("%.2f", pr_mean$lo[pr_mean$method == "ROBPCA OD"])` and `r sprintf("%.2f", pr_mean$hi[pr_mean$method == "ROBPCA OD"])` for 90% of the plantings.
+For most of the methods, this range is wider than the difference between the average AUROCs of the best and worst methods, so a single set of planted images tells us very little about which method is better.
+By averaging over many plantings, we can draw some conclusions.
+
+- For the pixels, the best methods are those which use the orthogonal distances.
+  The scores describe the ways in which sneakers usually differ from each other, whereas most of what distinguishes other items from sneakers is in the residuals.
+- The ROBPCA orthogonal distances have a slightly larger average AUROC (`r sprintf("%.3f", get_mean("Pixels", "ROBPCA OD"))`) than those from classical PCA (`r sprintf("%.3f", get_mean("Pixels", "Orthogonal distance"))`).
+  But their average precision is slightly smaller (`r sprintf("%.2f", get_mean("Pixels", "ROBPCA OD", "AP"))` compared to `r sprintf("%.2f", get_mean("Pixels", "Orthogonal distance", "AP"))`), so using a robust method makes little difference overall when only 1% of the images are anomalies.
+- The seven features give smaller average AUROCs than the best methods using the pixels, with kNN distances and LOF doing best of the methods applied to the features.
+- The embeddings have the largest average AUROC (`r sprintf("%.3f", get_mean("Embeddings", "Mahalanobis"))`, using Mahalanobis distances) and the largest average precision.
+  But the advantage over the pixels is small: the Mahalanobis distances of the embeddings have a larger AUROC than the ROBPCA orthogonal distances for `r round(100 * mean(dino_v_rob > 0))`% of the plantings.
+
+@tbl-planting-class shows the AUROC separately for each class of planted image, for the best methods from each strategy.
+
+```{r}
+#| label: tbl-planting-class
+#| dependson: fashion-plantings
+#| tbl-cap: >-
+#|   Average AUROC over 200 plantings for each class of planted image.
+
+planting_class <- plantings |>
+  # Number of sneakers ranked above each planted image
+  mutate(
+    above = rank - rank(rank),
+    .by = c(strategy, method, planting)
+  ) |>
+  summarise(AUROC = 1 - mean(above) / 1000, .by = c(strategy, method, label)) |>
+  tidyr::pivot_wider(names_from = label, values_from = AUROC)
+tibble(
+  strategy = c("Pixels", "Features", "Embeddings", "Embeddings"),
+  method = c("ROBPCA OD", "kNN", "Mahalanobis", "kNN")
+) |>
+  left_join(planting_class, by = c("strategy", "method")) |>
+  rename(Strategy = strategy, Method = method) |>
+  knitr::kable(digits = 3)
+```
+
+```{r}
+#| label: planting-class-check
+#| include: false
+#| dependson: tbl-planting-class
+
+cls_auc <- \(s, m, l) planting_class[[l]][planting_class$strategy == s & planting_class$method == m]
+stopifnot(
+  all(planting_class$Bag > 0.9, planting_class$Trousers > 0.95),
+  # Embeddings better for sandals, ROBPCA better for ankle boots
+  cls_auc("Embeddings", "Mahalanobis", "Sandal") >
+    cls_auc("Pixels", "ROBPCA OD", "Sandal") + 0.05,
+  cls_auc("Pixels", "ROBPCA OD", "Ankle boot") >
+    cls_auc("Embeddings", "Mahalanobis", "Ankle boot") + 0.02,
+  cls_auc("Pixels", "ROBPCA OD", "Ankle boot") == max(planting_class$`Ankle boot`)
+)
+```
+
+Bags and trousers are easy to find with any of these methods.
+The embeddings are much better than the other strategies at finding sandals.
+Many sandals have about the same height and width as a sneaker, so they are hard to find using only the pixels or these features.
+The network was trained on a wide variety of objects, which probably helps it to represent details, such as straps and heels, that distinguish one kind of shoe from another.
+On the other hand, the ROBPCA orthogonal distances are better at finding ankle boots.
+Most boots are taller than most sneakers, so they cover pixels that are white for most of the sneakers.
+So no strategy is best for every kind of anomaly, and it is worth using more than one.
+
+These results need to be interpreted with some care.
+Some of the sneakers are themselves unusual, as we have seen, but here they are counted as false alarms when they have large scores.
+The same 1000 sneakers are used in every planting, so the variation shown in @fig-plantings is due only to the choice of planted images.
+The comparison also uses images that have been carefully aligned, which favours the methods based on pixels.
 
 ## Video data {#sec-video}
 
@@ -1490,12 +1714,14 @@ But principal components of pixels only work well when the objects are aligned i
 An alternative approach is to compute a small number of interpretable features from each image, scale them robustly, and apply the same multivariate methods to the features.
 Features can only reveal the kinds of anomaly they were designed to measure, but the anomalies they find are easy to explain.
 Principal components need no features to be chosen in advance, but the anomalies they find are harder to interpret.
-The two approaches tend to find different anomalies, so it is worth using both.
 
 The most common approach in practice is to convert each image into an embedding using a neural network that has been trained on a very large collection of other images, and to apply Mahalanobis distances (with a shrinkage estimate of the covariance matrix) or nearest neighbour distances to the embeddings.
-Embeddings change little when an object moves, and they capture what kind of object an image shows, so they are better than pixels at finding semantic anomalies.
+Embeddings change little when an object moves, and they capture what kind of object an image shows, so they can find semantic anomalies that are hard to detect using pixels.
 Applied to embeddings of small patches rather than whole images, the same methods locate low-level anomalies within an image.
 The anomalies they find are the hardest of all to explain.
+
+Each strategy is better at finding some kinds of anomaly than others, so it is worth using more than one.
+When methods are compared using planted anomalies, the results can depend heavily on which anomalies were planted, so the comparison should be repeated with many different sets.
 
 A video is a collection of images (frames) with a time order, so the methods for images apply directly to videos, with each frame treated as an observation.
 For a fixed camera, robust principal components describe the static background and its usual variation, and the orthogonal distance of each frame measures how much is happening in it.

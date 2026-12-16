@@ -12,7 +12,7 @@
 
 - [x] DINOv2 embeddings with Mahalanobis and kNN distances
 - [x] Mention standard descriptors, PaDiM and PatchCore
-- [ ] Surprisals applied to the embeddings
+- [x] Surprisals applied to the embeddings
 - [ ] Move the cached embeddings from `rds/` to **weird**
 - [ ] Decide whether to replace the seven hand-crafted features with standard descriptors
 
@@ -33,14 +33,16 @@
 
 **5. Comparisons**
 
-- [ ] Repeated plantings with AUROC or average precision
-- [ ] `surprisals_prob()` thresholds instead of the top 20
-- [ ] Probabilistic PCA link between score and orthogonal distances
-- [ ] Justify k = 10 on its merits, or drop GLOSH for the features
+- [x] Repeated plantings with AUROC and average precision (200 plantings, cached in `rds/fashion_plantings.rds`)
+- [x] `surprisals_prob()` thresholds instead of the top 20 (still used as the cut-off in the shifted embeddings figure)
+- [x] Probabilistic PCA link between score and orthogonal distances
+- [x] Drop GLOSH (same results as kNN) and use k = 20, as in the distance chapter
 
 **6. Prose**
 
-- [ ] Trim the image-by-image commentary (after item 5)
+- [x] Remove the commentary on single-planting results
+- [ ] Trim the remaining image-by-image commentary (outlier maps)
+- [ ] Read the whole chapter through for flow
 
 ## Original review
 
