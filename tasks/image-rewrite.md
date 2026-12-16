@@ -41,8 +41,8 @@
 **6. Prose**
 
 - [x] Remove the commentary on single-planting results
-- [ ] Trim the remaining image-by-image commentary (outlier maps)
-- [ ] Read the whole chapter through for flow
+- [x] Trim the remaining image-by-image commentary (outlier maps)
+- [x] Read the whole chapter through for flow
 
 ## Original review
 

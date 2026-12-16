@@ -49,8 +49,10 @@ The time order is then used to find an object that has been left behind.
 The Fashion-MNIST data [@Xiao2017] consist of 70,000 greyscale images of clothing items from the online retailer Zalando, in ten classes (T-shirts, trousers, pullovers, dresses, coats, sandals, shirts, sneakers, bags and ankle boots).
 The original product photos have been converted to $28 \times 28$ greyscale images for use in machine learning, and the data set is split into a training set of 60,000 images and a test set of 10,000 images.
 
-The examples use the 1000 sneakers from the test set, together with 10 images from other classes: four ankle boots, three sandals, two bags and one pair of trousers.
-Some of these planted images are very different from a sneaker (the trousers and bags), while others are quite similar (the ankle boots), so we know at least some of the anomalies, and can see which methods find them.
+For our examples, we need a collection of similar images containing a few anomalies.
+So we take the 1000 sneakers from the test set, and add 10 images from other classes: four ankle boots, three sandals, two bags and one pair of trousers.
+These **planted** images are known anomalies, so we can see which methods find them.
+Some of them are very different from a sneaker (the trousers and bags), while others are quite similar (the ankle boots).
 The **`weird`** package contains these data as the tibble `fashion`, with one row per image, the original test set index `id`, the class `label`, a logical column `planted`, and a $1010 \times 784$ matrix column `pixels` of pixel intensities between 0 (white) and 255 (black).
 
 ```{r}
@@ -200,6 +202,8 @@ Most of the weights in the first eigen-image are positive, so the first componen
 Differences in shape, which would distinguish a sandal or a boot from a sneaker, are spread over many components.
 
 To look for anomalies, we will use $k = 10$ principal components, explaining `r round(cum_var[10])`% of the variance.
+The choice of $k$ is a compromise.
+If there are too few components, much of the ordinary variation between sneakers is left in the residuals; if there are too many, the components begin to describe the anomalies as well.
 Each image then has two summaries of how unusual it is, as described in @sec-pca: its score distance, which measures how far its 10-dimensional scores are from the centre of the score distribution, and its orthogonal distance, which measures how badly the image is reconstructed by the first ten eigen-images.
 
 ```{r}
@@ -288,10 +292,10 @@ stopifnot(
 )
 ```
 
-The two bags (images 28 and 29) and the trousers (image 30) are bad leverage points in both maps: they have extreme scores on the first ten components, and those components reconstruct them poorly.
-The high-heeled sandal (image 25 in @fig-fashion) is an orthogonal outlier in both maps: its scores are typical of a sneaker, but it lies far from the subspace spanned by the components.
-A second sandal (image 26) lies just above the orthogonal distance cutoff.
-The ankle boots are spread across the classical map: one (image 21) is a clear bad leverage point, two (images 22 and 24) lie close to the corner where the cutoffs meet, and one (image 23) is a regular observation.
+The bags and trousers (images 28--30) are unusual in both directions: they have extreme scores on the first ten components, and those components reconstruct them poorly.
+The high-heeled sandal (image 25) shows why both distances are needed.
+Its scores are typical of a sneaker, and it is only the orthogonal distance that shows it to be unusual.
+At the other extreme, one of the ankle boots (image 23) is not unusual in either direction under classical PCA, and so cannot be detected this way.
 
 ### Probabilistic principal components
 
@@ -353,6 +357,7 @@ stopifnot(
 ```
 
 Because there are only $k = 10$ terms in $\text{SD}_i^2$, but $m - k = `r ncol(X) - 10`$ residual directions contributing to $\text{OD}_i^2$, the surprisals here are almost entirely determined by the orthogonal distances: the median of $\text{SD}_i^2$ is `r round(median(pca10@sd^2))`, while the median of $\text{OD}_i^2/\sigma^2$ is `r round(median(pca10@od^2 / sigma2))`.
+This will usually happen when the number of variables is much larger than the number of components.
 
 The Normal model is not realistic for these images, as the intensities are bounded, and neighbouring residuals are strongly correlated.
 If the surprisal probabilities were computed directly from the model, `r chisq_flagged` of the images would have probabilities less than 0.01.
@@ -362,7 +367,8 @@ Because the GPD is fitted to the surprisals of the same images, about 1% of them
 
 ### Other methods applied to the scores
 
-The scores live in a 10-dimensional space, so we can also apply any of the multivariate methods from @sec-distance-methods, @sec-density-methods and @sec-highdim to them.
+Because the surprisals depend mostly on the residuals, they may miss an image with an unusual combination of scores.
+The scores form a 10-dimensional data set, so we can look for anomalies among them using any of the multivariate methods from @sec-distance-methods, @sec-density-methods and @sec-highdim.
 The function below computes six of them for a matrix `W`, with larger values indicating more anomalous observations in every case.
 Following @sec-robpca, the isolation forest is applied to the scores together with the orthogonal distances.
 
@@ -516,7 +522,8 @@ So these anomalies have influenced the fitted distribution: the average surprisa
 
 ### Shifted images {#sec-image-shift}
 
-The Fashion-MNIST images were all prepared in the same way: each product photo was trimmed, resized so that its longest edge is 28 pixels, and placed in the centre of the image\ [@Xiao2017].
+Principal components of pixels have an important limitation, which the Fashion-MNIST images hide.
+These images were all prepared in the same way: each product photo was trimmed, resized so that its longest edge is 28 pixels, and placed in the centre of the image\ [@Xiao2017].
 So the same part of a sneaker tends to fall on the same pixels in every image, and the principal components can describe the variation in shape and shading.
 To see how much this matters, we move 50 of the sneakers down by between one and four pixels, choosing sneakers that leave at least four blank rows at the bottom of the image so that nothing is cut off, and compute their score and orthogonal distances from the ten components fitted above.
 
@@ -738,7 +745,7 @@ None of the training images were from Fashion-MNIST, so the anomalies in our dat
 As in @sec-text, the model is run from R using the **`reticulate`** package, which calls the Python packages **`torch`** and **`transformers`**.
 The network expects colour photographs of $224 \times 224$ pixels, so each image is reversed to give a dark item on a white background (as in the original product photos), copied to all three colour channels, and enlarged.
 Computing the embeddings of all `r nrow(fashion)` images takes about a minute on a desktop computer.
-We also compute the embeddings of the shifted sneakers from @sec-image-shift.
+We also compute the embeddings of the shifted sneakers from @sec-image-shift, to find out whether small shifts have as much effect on the embeddings as they do on the principal components.
 
 ```{r}
 #| label: fashion-dino-display
@@ -871,7 +878,7 @@ dino_normal <- dist_multivariate_normal(
   mu = list(dino_centre),
   sigma = list(unclass(dino_cov))
 )
-fashion |>
+dino_flagged <- fashion |>
   select(id, label, planted) |>
   mutate(
     prob = surprisals_prob(
@@ -882,7 +889,10 @@ fashion |>
   ) |>
   filter(prob < 0.01) |>
   arrange(prob)
+dino_flagged
 ```
+
+Of the `r nrow(dino_flagged)` images with surprisal probabilities less than 0.01, `r sum(dino_flagged$planted)` are planted images.
 
 ```{r}
 #| label: fashion-dino-check
@@ -919,13 +929,16 @@ plot_top(dino_ranks)
 ```
 
 Embeddings are also much less affected by small shifts of the item.
-@fig-dino-shift shows how many of the 50 shifted sneakers from @sec-image-shift have a score above the 20th largest score among the original images, for the score and orthogonal distances from the principal components of the pixels, and for the Mahalanobis distances of the embeddings (computed using the mean and covariance matrix of the original embeddings).
+To compare the methods, we need a threshold that treats them all in the same way.
+We use the 20th largest score among the original images, so that 20 of those images (about 2%) are at or above the threshold for every method.
+@fig-dino-shift shows how many of the 50 shifted sneakers from @sec-image-shift are also at or above the threshold.
+The first two methods use the principal components of the pixels, while the third uses the Mahalanobis distances of the embeddings, with the mean and covariance matrix of the original embeddings.
 
 ```{r}
 #| label: fig-dino-shift
 #| dependson: [fashion-dino-methods, fashion-shift]
 #| fig-cap: >-
-#|   Number of the 50 shifted sneakers with a score above the 20th largest score of the original images, for different shifts.
+#|   Number of the 50 shifted sneakers with a score at least as large as the 20th largest score of the original images, for different shifts.
 
 top20 <- \(x) sort(x, decreasing = TRUE)[20]
 shift_scores <- bind_rows(
@@ -970,7 +983,7 @@ stopifnot(
 )
 ```
 
-After a shift of three pixels, `r ns("Pixels: score distance", 3)` of the shifted sneakers are above the threshold for the score distances, and `r ns("Pixels: orthogonal distance", 3)` for the orthogonal distances, but `r if (ns("DINOv2: Mahalanobis", 3) == 0) "none" else paste("only", ns("DINOv2: Mahalanobis", 3))` for the Mahalanobis distances of the embeddings, whose median increased by only `r round(100 * (dino_ratio - 1))`%.
+After a shift of three pixels, `r ns("Pixels: score distance", 3)` of the shifted sneakers have reached the threshold for the score distances, and `r ns("Pixels: orthogonal distance", 3)` for the orthogonal distances, but `r if (ns("DINOv2: Mahalanobis", 3) == 0) "none" else paste("only", ns("DINOv2: Mahalanobis", 3))` for the Mahalanobis distances of the embeddings, whose median increased by only `r round(100 * (dino_ratio - 1))`%.
 The network was trained on photographs in which objects appear in many positions and sizes, so its embeddings change little when an object moves.
 
 The embeddings used here describe each image as a whole.
@@ -996,6 +1009,7 @@ It contains 1000 images from each of the ten classes, and can be downloaded usin
 
 We will create 200 new data sets, each similar to `fashion`.
 Every one of them contains the same 1000 sneakers as before, along with a new random choice of four ankle boots, three sandals, two bags and one pair of trousers.
+We will call each of these random choices a "planting".
 So we need only the images from these five classes.
 We also compute the seven features of @sec-image-features for each image.
 
@@ -1302,7 +1316,8 @@ We will first look for frames and pixels that differ from the usual scene, and t
 The `fetch_pets2006()` function in the **`weird`** package downloads all 1200 frames of the video, converted to greyscale.
 To keep the data manageable, each frame has been reduced from $720 \times 576$ pixels to $120 \times 96$ pixels by averaging over blocks of $6 \times 6$ pixels.
 The data are returned as a tibble, with the frame numbers in `frame` and the pixel intensities (from 0 for black to 255 for white) in the matrix column `pixels`, with one row per frame.
-The benchmark uses the first 299 frames to initialise background models, and evaluates methods on frames 300 to 1200, so we use the same frames here.
+The benchmark uses the first 299 frames to initialise background models, and evaluates methods on frames 300 to 1200.
+We do the same, setting aside the first 299 frames until we need them to estimate the background.
 
 ```{r}
 #| label: pets2006
@@ -1402,19 +1417,12 @@ stopifnot(
   # Frame 735 (shown in fig-pets-frames) is above the cutoff
   735 %in% frames_above
 )
-# The first period contains a single run of frames below the cutoff
-gap1 <- setdiff(period1[1]:period1[2], frames_above)
-stopifnot(
-  length(gap1) > 10,
-  all(diff(gap1) == 1)
-)
 ```
 
 @fig-pets-od shows the orthogonal distance of each frame over time.
 The dashed line is the orthogonal distance cutoff used in the outlier map (@sec-pca), so a frame above it would be classified as an orthogonal outlier or a bad leverage point.
 The cutoff is the 97.5% quantile of a Normal approximation to the distribution of $\text{OD}^{2/3}$, so we would expect only about `r round(0.025 * nrow(pets_frames))` of the `r nrow(pets_frames)` frames to lie above it by chance, but `r sum(pets_frames$above_cutoff)` do.
 These frames all fall in two periods: between frames `r period1[1]` and `r period1[2]`, when a person walks across the foreground close to the camera (frame 735 in @fig-pets-frames), and between frames `r period2[1]` and `r period2[2]`, when the man puts down his bag while two other people walk past in the foreground (frame 951; they are just coming into view in frame 900).
-In the middle of the first period, from frame `r min(gap1)` to frame `r max(gap1)`, the orthogonal distance dips below the cutoff while the person crosses the middle of the concourse.
 People in the foreground cover many more pixels than people at the back of the concourse, so they dominate the orthogonal distances.
 So the orthogonal distances measure how much of the scene has changed, and not whether the change is anomalous: the frames showing only the abandoned bag are all below the cutoff.
 
@@ -1597,7 +1605,8 @@ More elaborate versions of this idea compare two backgrounds that adapt at diffe
 
 This is a surveillance problem, as described in @sec-timeseries, where we want to raise an alarm as soon as possible.
 The median background computed above used all the frames, including those still to come, so it could not be used in practice.
-Instead, we estimate the background using only the first 299 frames, before our analysis starts.
+Instead, we estimate the background using only the first 299 frames, which we set aside at the start of @sec-video.
+This requires downloading the data again, as those frames were removed from `pets2006`.
 
 We would usually scale the residuals from the background using a robust measure of spread, but here `s_Qn()` is zero for most pixels, because their recorded intensities hardly vary when nothing is in front of them.
 So instead we take a pixel to be different from the background if its intensity has changed by more than 0.1.
@@ -1716,6 +1725,7 @@ An image with $m$ pixels is a point in $m$-dimensional space, so collections of 
 Because neighbouring pixels are strongly correlated, the images lie close to a lower-dimensional subspace, which principal component analysis can help find.
 Each image is then summarised by its scores on the first $k$ components and by its orthogonal distance from the subspace.
 Any multivariate anomaly detection method can be applied to the scores, while the orthogonal distance identifies images whose shape is not captured by the main patterns of variation, which the scores alone can miss.
+The two can be combined into a single surprisal using probabilistic principal component analysis.
 Robust PCA gives components that describe the bulk of the images rather than being pulled towards the anomalies.
 But principal components of pixels only work well when the objects are aligned in the same way in every image, as a small shift can make an ordinary image look anomalous.
 
