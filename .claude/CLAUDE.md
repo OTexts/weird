@@ -11,25 +11,25 @@ This is "That's Weird! Anomaly Detection using R", an open-source textbook by Ro
 ```bash
 make           # (= make html) Render the HTML book into _book/, then run post-render.R
 make preview   # Live Quarto preview, re-rendering on save
-make update    # Update the otexts extension and the R packages (uvr)
+make update    # Update the otexts extension and the R packages (rig)
 make clean     # Remove _book/, _freeze/, *_cache/, *_files/
 make deploy    # Render, then rsync _book/ to production server (OTexts SSH)
 ```
 
 To render a single chapter:
 ```bash
-source .uvr/activate && quarto render univariate.qmd --to otexts-html
+quarto render univariate.qmd --to otexts-html
 ```
 Use `--to otexts-html`: `--to html` silently drops the book's styling.
 
-R packages are managed with [uvr](https://github.com/nbafrank/uvr), not `renv`: `uvr sync` installs `uvr.toml`/`uvr.lock` into `.uvr/`, which the Makefile activates. Some uvr binaries (e.g. mclust) link to R's `libRblas.so`, which this R lacks; `make update` rebuilds those from source, so after a bare `uvr sync` run `make update` (or rebuild by hand) if a package fails with "libRblas.so: cannot open shared object file".
+R packages are managed with [rig](https://github.com/r-lib/rig) projects, not `renv`: `rig proj sync` installs `rproj.toml`/`rproj.lock` into `.rvenv/lib`, and `rig proj add <pkg>` adds a package. R finds that library through the committed `.Renviron` and `.rvenvlib/`, so no activation is needed, but R must be started in the project directory and without `--vanilla`.
 
 ## Architecture
 
 - `*.qmd` — Chapters in Quarto Markdown. Chapters 1–14 have substantial content; 15–17 are stubs. Put chapter-level options at the top level of the front matter (e.g. `other-links:`), not under `format: html:`, which the `otexts-html` format ignores.
 - `_quarto.yml` — Chapter order, bibliography (`weird.bib`), execution settings, and the `otexts-html` format.
 - `_extensions/OTexts/otexts/` — The shared OTexts Quarto format ([OTexts/quarto-otexts](https://github.com/OTexts/quarto-otexts)): theme, web fonts, CSL, figure and knitr chunk defaults, and `htmlreplace.pl`. Change it in that repo, then run `quarto update OTexts/quarto-otexts`. Override figure defaults in YAML, not with `knitr::opts_chunk$set()`.
-- **otexts** R package ([OTexts/otexts](https://github.com/OTexts/otexts)) — R setup shared with the other OTexts books. Change it in that repo, then run `uvr update otexts`.
+- **otexts** R package ([OTexts/otexts](https://github.com/OTexts/otexts)) — R setup shared with the other OTexts books. Change it in that repo, then run `rig proj lock -P otexts && rig proj sync`.
 - `before-each-chapter.R` — Sourced at the start of every chapter: sets the seed, loads **weird**, calls `otexts::setup_book()` (fonts, options, colour scales, ggplot2 theme, `TeX()` and `theme_void()`), and defines `discrete_colours` and the cached `wine_reviews` and `air_quality` data.
 - `post-render.R` — Calls `otexts::post_render()`, which tidies the HTML with `htmlreplace.pl` and compresses the figures with pngquant (which must be installed).
 - **weird** R package — The book's own package, demonstrated throughout.
