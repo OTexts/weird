@@ -604,11 +604,13 @@ deaths5 <- deaths |>
   select(road_user, age_group, gender, crash_type, state) |>
   tidyr::drop_na()
 road_mca <- MCA(as.data.frame(deaths5), ncp = Inf, graph = FALSE)
+# Distances are rounded so that identical observations are tied
 deaths5 <- deaths5 |>
   mutate(
-    d2 = rowSums(road_mca$ind$coord^2),
+    d2 = round(rowSums(road_mca$ind$coord^2), 8),
+    d2_5 = round(rowSums(road_mca$ind$coord[, 1:5]^2), 8),
     rank = rank(-d2, ties.method = "min"),
-    rank5 = rank(-rowSums(road_mca$ind$coord[, 1:5]^2), ties.method = "min")
+    rank5 = rank(-d2_5, ties.method = "min")
   )
 deaths5 |>
   count(road_user, age_group, gender, crash_type, state, d2) |>
@@ -639,7 +641,10 @@ stopifnot(
   all(top_mca$state == "ACT"),
   NROW(young_drivers5) == 5,
   min(young_drivers5$rank) > 2500,
-  min(young_drivers5$rank5) > 2500
+  min(young_drivers5$rank5) > 2500,
+  # One row of the table for each combination of categories
+  NROW(count(deaths5, road_user, age_group, gender, crash_type, state, d2)) ==
+    NROW(distinct(deaths5, road_user, age_group, gender, crash_type, state))
 )
 ```
 
