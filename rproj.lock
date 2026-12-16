@@ -4793,10 +4793,10 @@ dependencies = [
     "evd",
     "vctrs",
 ]
-sources = ["git+https://github.com/robjhyndman/weird.git#commit=9864ebda8105ae8f234e97d6d18cde9afd312518"]
-target = "git/github/robjhyndman/weird/9864ebda8105ae8f234e97d6d18cde9afd312518"
+sources = ["git+https://github.com/robjhyndman/weird.git#commit=898c92886cfc8786f06ff298c6c4796dc9cc0baf"]
+target = "git/github/robjhyndman/weird/898c92886cfc8786f06ff298c6c4796dc9cc0baf"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "9864ebda8105ae8f234e97d6d18cde9afd312518", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "898c92886cfc8786f06ff298c6c4796dc9cc0baf", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
 
 [[targets.packages]]
 package = "kernlab"
@@ -9886,10 +9886,10 @@ dependencies = [
     "evd",
     "vctrs",
 ]
-sources = ["git+https://github.com/robjhyndman/weird.git#commit=9864ebda8105ae8f234e97d6d18cde9afd312518"]
-target = "git/github/robjhyndman/weird/9864ebda8105ae8f234e97d6d18cde9afd312518"
+sources = ["git+https://github.com/robjhyndman/weird.git#commit=898c92886cfc8786f06ff298c6c4796dc9cc0baf"]
+target = "git/github/robjhyndman/weird/898c92886cfc8786f06ff298c6c4796dc9cc0baf"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "9864ebda8105ae8f234e97d6d18cde9afd312518", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "898c92886cfc8786f06ff298c6c4796dc9cc0baf", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
 
 [[targets.packages]]
 package = "kernlab"
@@ -14953,10 +14953,10 @@ dependencies = [
     "evd",
     "vctrs",
 ]
-sources = ["git+https://github.com/robjhyndman/weird.git#commit=9864ebda8105ae8f234e97d6d18cde9afd312518"]
-target = "git/github/robjhyndman/weird/9864ebda8105ae8f234e97d6d18cde9afd312518"
+sources = ["git+https://github.com/robjhyndman/weird.git#commit=898c92886cfc8786f06ff298c6c4796dc9cc0baf"]
+target = "git/github/robjhyndman/weird/898c92886cfc8786f06ff298c6c4796dc9cc0baf"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "9864ebda8105ae8f234e97d6d18cde9afd312518", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "898c92886cfc8786f06ff298c6c4796dc9cc0baf", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
 
 [[targets.packages]]
 package = "kernlab"
@@ -20046,10 +20046,10 @@ dependencies = [
     "evd",
     "vctrs",
 ]
-sources = ["git+https://github.com/robjhyndman/weird.git#commit=9864ebda8105ae8f234e97d6d18cde9afd312518"]
-target = "git/github/robjhyndman/weird/9864ebda8105ae8f234e97d6d18cde9afd312518"
+sources = ["git+https://github.com/robjhyndman/weird.git#commit=898c92886cfc8786f06ff298c6c4796dc9cc0baf"]
+target = "git/github/robjhyndman/weird/898c92886cfc8786f06ff298c6c4796dc9cc0baf"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "9864ebda8105ae8f234e97d6d18cde9afd312518", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "898c92886cfc8786f06ff298c6c4796dc9cc0baf", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
 
 [[targets.packages]]
 package = "kernlab"
@@ -25113,10 +25113,10 @@ dependencies = [
     "evd",
     "vctrs",
 ]
-sources = ["git+https://github.com/robjhyndman/weird.git#commit=9864ebda8105ae8f234e97d6d18cde9afd312518"]
-target = "git/github/robjhyndman/weird/9864ebda8105ae8f234e97d6d18cde9afd312518"
+sources = ["git+https://github.com/robjhyndman/weird.git#commit=898c92886cfc8786f06ff298c6c4796dc9cc0baf"]
+target = "git/github/robjhyndman/weird/898c92886cfc8786f06ff298c6c4796dc9cc0baf"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "9864ebda8105ae8f234e97d6d18cde9afd312518", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "898c92886cfc8786f06ff298c6c4796dc9cc0baf", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
 
 [[targets.packages]]
 package = "kernlab"
