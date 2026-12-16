@@ -16,10 +16,10 @@
 - [ ] Move the cached embeddings from `rds/` to **weird**
 - [ ] Decide whether to replace the seven hand-crafted features with standard descriptors
 
-**3. Defect localisation (MVTec AD)**
+**3. Defect localisation (VisA chewing gum)**
 
-- [ ] Check that CC BY-NC-SA is compatible with **weird**
-- [ ] Patch-level or residual maps, with thresholds allowing for spatial correlation
+- [x] Check that CC BY-NC-SA is compatible with **weird**: MVTec AD is non-commercial only, so used VisA (CC BY 4.0) via `fetch_chewing_gum()`
+- [x] Residual maps, with thresholds allowing for spatial correlation
 
 **4. Video**
 

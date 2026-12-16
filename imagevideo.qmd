@@ -17,14 +17,15 @@ It helps to distinguish two kinds of image anomaly\ [@Ruff2021].
 **Semantic** anomalies occur when an image shows a different kind of object altogether, such as a boot among a collection of sneakers.
 A low-level anomaly usually occupies a small part of the image, so we want to find *where* it is, not only *which* images contain one, and an analysis of whole images may miss it entirely.
 A semantic anomaly involves the whole image.
-Most of this chapter is about anomalous whole images, but the analysis of pixels in the video data of @sec-video is an example of locating an anomaly within an image.
+The first part of this chapter is about anomalous whole images, while @sec-image-defects and @sec-video are about locating anomalies within an image.
 
 It also matters what data are available.
 In manufacturing, it is often easy to collect many images of items known to be free of defects.
 A model can then be fitted to these clean images, and new images compared with it, so that the anomalies have no influence on the fitted model.
 More often, as elsewhere in this book, we have a single collection of images, some of which may be anomalous, and the model must be fitted to these contaminated data.
 Both settings are unsupervised in the sense of @sec-approaches, as no images are labelled as anomalous.
-The examples in this chapter are of the second kind, which is why robust methods are useful here.
+Most of the examples in this chapter are of the second kind, which is why robust methods are useful here.
+The exception is in @sec-image-defects, where we have a collection of clean images.
 
 A greyscale image of $p \times q$ pixels can be stored as a vector of length $m = pq$, where each element is the intensity of one pixel.
 A colour image has three intensities per pixel (red, green and blue), so it can be stored as a vector of length $3pq$ by stacking the three colour channels.
@@ -39,9 +40,11 @@ The first is to project the images onto a small number of principal components, 
 The second is to compute a small number of interpretable features from each image, and look for anomalies among the features, much as was done for time series features in @sec-weird-series.
 The third is to use a neural network, trained on a very large collection of other images, to convert each image into a vector of a few hundred numbers, and look for anomalies among these vectors.
 All three strategies are demonstrated on the same collection of images, using many of the multivariate methods from earlier chapters, and are then compared.
+After that, we use the residuals from principal components to find the location of defects.
 
 Video adds a time dimension: a video is a sequence of images (frames), usually taken by a fixed camera.
-At the end of the chapter, each frame is treated as an observation to find the frames in which something happens, and each frame is compared with a robust estimate of the static background to find where in the frame it happens.
+At the end of the chapter, we consider a video.
+Each frame is treated as an observation to find the frames in which something happens, and each frame is compared with a robust estimate of the static background to find where in the frame it happens.
 The time order is then used to find an object that has been left behind.
 
 ## Fashion-MNIST data {#sec-fashion}
@@ -1301,6 +1304,328 @@ Some of the sneakers are themselves unusual, as we have seen, but here they are 
 The same 1000 sneakers are used in every planting, so the variation shown in @fig-plantings is due only to the choice of planted images.
 The comparison also uses images that have been carefully aligned, which favours the methods based on pixels.
 
+## Locating defects {#sec-image-defects}
+
+The planted images in the previous sections are semantic anomalies, showing the wrong kind of object.
+We now look for low-level anomalies, where the object is the right kind, but part of it is damaged.
+Here, we want to know not only which images are anomalous, but also where the damage is.
+
+The VisA data\ [@Zou2022] were collected to test methods for finding defects in manufactured items.
+One part of the data consists of photographs of pieces of chewing gum, including 503 normal pieces, and 100 with defects such as missing corners, missing chunks, scratches and spots.
+For each defective piece, there is a **mask** showing which pixels are part of a defect, so we can check whether a method finds the right place.
+
+The gum was not in exactly the same position in every photograph, which would cause the problem seen in @sec-image-shift.
+So the images need to be registered before they can be compared.
+This is relatively easy here, because the gum is much lighter than the background and has straight edges: each image has been rotated, shifted and scaled so that the edges of the gum are in the same place in every image.
+The images have also been converted to greyscale, and reduced to $60 \times 118$ pixels.
+The `fetch_chewing_gum()` function in the **`weird`** package downloads the registered images as the matrix column `pixels`, along with the masks in the matrix column `mask`.
+
+```{r}
+#| label: gum
+#| code-fold: false
+
+gum <- fetch_chewing_gum()
+gum |>
+  count(set, defect)
+```
+
+@fig-gum shows one normal piece and four defective pieces.
+
+```{r}
+#| label: fig-gum
+#| dependson: gum
+#| fig-asp: 0.28
+#| fig-cap: >-
+#|   Registered images of chewing gum (top row), with the defects shown in white (bottom row).
+#|   The first piece is normal.
+
+# Plot images given as rows of a matrix, with pixels stored column by column
+plot_frames <- function(values, titles, height = 96, width = 120, ...) {
+  values <- matrix(values, ncol = height * width)
+  titles <- factor(rep(titles, each = height * width), levels = unique(titles))
+  tibble(
+    title = titles,
+    value = c(t(values)),
+    row = rep(rep(seq_len(height), width), nrow(values)),
+    col = rep(rep(seq_len(width), each = height), nrow(values))
+  ) |>
+    ggplot(aes(x = col, y = row, fill = value)) +
+    geom_raster() +
+    scale_y_reverse() +
+    facet_wrap(~title, ...) +
+    coord_equal() +
+    theme_void() +
+    theme(strip.clip = "off")
+}
+grey_scale <- scale_fill_gradient(low = "black", high = "white", guide = "none")
+no_strip <- theme(strip.text = element_blank())
+gum_shown <- c(7, 508, 530, 598, 572)
+gum_titles <- c("Normal", "Missing chunk", "Missing corner", "Spot", "Scratch")
+patchwork::wrap_plots(
+  plot_frames(gum$pixels[gum_shown, ], gum_titles, height = 60, width = 118, ncol = 5) +
+    grey_scale,
+  plot_frames(1 * gum$mask[gum_shown, ], gum_titles, height = 60, width = 118, ncol = 5) +
+    grey_scale +
+    no_strip,
+  ncol = 1
+)
+```
+
+### Training and calibration images
+
+For this example, we have a collection of images known to be normal, which is common in manufacturing.
+So a model can be fitted to clean data, rather than to data that contain anomalies.
+The data include a standard split into 453 training images, which are all normal, and 150 test images, of which 100 are defective.
+
+We will randomly divide the training images into two groups.
+One group of 300 images will be used to find the principal components.
+The other 153 will be used for **calibration**: finding out how large the residuals are for normal images that were not used to compute the components.
+We cannot use the same images for both purposes, because the components are chosen to make the residuals of the first group as small as possible, so they are smaller than the residuals of new images.
+
+```{r}
+#| label: gum-residuals
+#| code-fold: false
+#| dependson: gum
+
+gum_pixels <- gum$pixels / 255
+set.seed(1967)
+train <- which(gum$set == "train")
+calibration <- sort(sample(train, 153))
+test <- which(gum$set == "test")
+gum_pca <- PcaClassic(gum_pixels[setdiff(train, calibration), ], k = 10)
+pca_residuals <- function(p, X) {
+  Z <- sweep(X, 2, p@center)
+  Z - Z %*% p@loadings %*% t(p@loadings)
+}
+calibration_resid <- pca_residuals(gum_pca, gum_pixels[calibration, ])
+test_resid <- pca_residuals(gum_pca, gum_pixels[test, ])
+```
+
+The ten components describe the ordinary variation between normal pieces, such as small differences in shape and lighting.
+In @sec-image-pca, the residuals of each image were combined into a single orthogonal distance.
+This tells us nothing about where the large residuals are, and a small defect can have little effect on a sum over all `r ncol(gum_pixels)` pixels.
+So instead we will look at the residual for each pixel.
+
+### Anomaly maps
+
+Some parts of the image vary more than others between normal pieces, especially near the edges of the gum.
+So we divide each residual by a robust estimate of scale for that pixel, computed from the calibration images using `s_Qn()`.
+The result is a $z$-score for every pixel of every image, and the absolute values of the $z$-scores for one image form an **anomaly map**.
+If the residuals at each pixel are modelled using a Normal distribution, a larger absolute $z$-score is equivalent to a larger surprisal (@sec-surprisals).
+
+```{r}
+#| label: gum-maps
+#| code-fold: false
+#| dependson: gum-residuals
+
+anomaly_maps <- function(resid, calibration_resid) {
+  scale <- apply(calibration_resid, 2, s_Qn)
+  abs(sweep(resid, 2, scale, "/"))
+}
+calibration_maps <- anomaly_maps(calibration_resid, calibration_resid)
+test_maps <- anomaly_maps(test_resid, calibration_resid)
+```
+
+```{r}
+#| label: gum-maps-check
+#| include: false
+#| dependson: gum-maps
+
+gum_defect <- gum$defect[test]
+above3 <- rowSums(test_maps[!gum_defect, ] > 3)
+stopifnot(
+  all(apply(calibration_resid, 2, s_Qn) > 0.001),
+  all(above3 > 0)
+)
+```
+
+It remains to choose a threshold.
+A $z$-score greater than 3 in absolute value would usually be considered unusual, but each map contains `r ncol(gum_pixels)` of them.
+If they all came from Normal distributions, we would expect about `r round(2 * pnorm(-3) * ncol(gum_pixels))` in each image to be that large, even when there are no defects.
+In fact, the normal test images have an average of `r round(mean(above3))`, and every one of them has at least `r min(above3)`.
+So this threshold would lead to every one of these normal pieces being rejected.
+
+This is an example of the **multiple testing** problem.
+It is usually handled by making the threshold larger, depending on the number of tests, but the standard adjustments assume that the distribution of the $z$-scores is known in the far tails, and can be much too strict when the tests are correlated, as neighbouring pixels are.
+A simpler solution is to consider the largest value in each map.
+An image will have at least one pixel above the threshold if, and only if, its largest value is above the threshold.
+So we compute the largest value in each of the calibration maps, and use the 95% quantile of these as the threshold.
+Then about 5% of normal images should have any pixels above the threshold.
+Because the largest values come from real images, the calculation automatically allows for the number of pixels, the correlations between them, and the shape of their distributions.
+The same idea is widely used in the analysis of brain images\ [@Worsley1996;@Nichols2002].
+
+```{r}
+#| label: gum-threshold
+#| code-fold: false
+#| dependson: gum-maps
+
+map_threshold <- function(calibration_maps, alpha = 0.05) {
+  quantile(apply(calibration_maps, 1, max), 1 - alpha, type = 8, names = FALSE)
+}
+map_threshold(calibration_maps)
+```
+
+### Smoothing the residuals
+
+This threshold is very large, so only the most extreme residuals will exceed it.
+We can do better by using what we know about defects: they usually affect a group of neighbouring pixels.
+If we replace each residual by a weighted average of the residuals around it, much of the random variation between pixels will cancel out, while a defect covering several pixels will remain.
+The function below uses weights from a Normal density with a standard deviation of two pixels, and we then compute the maps and the threshold as before.
+
+```{r}
+#| label: gum-smooth
+#| code-fold: false
+#| dependson: [gum-maps, gum-threshold]
+
+smooth_images <- function(resid, sd = 2, height = 60, width = 118) {
+  weights <- function(n) {
+    w <- outer(seq_len(n), seq_len(n), \(i, j) dnorm(i - j, sd = sd))
+    w / rowSums(w)
+  }
+  rows <- weights(height)
+  cols <- t(weights(width))
+  t(apply(resid, 1, \(x) c(rows %*% matrix(x, height, width) %*% cols)))
+}
+calibration_smooth <- smooth_images(calibration_resid)
+smooth_calibration_maps <- anomaly_maps(calibration_smooth, calibration_smooth)
+smooth_test_maps <- anomaly_maps(smooth_images(test_resid), calibration_smooth)
+map_threshold(smooth_calibration_maps)
+```
+
+@fig-gum-maps shows the results for the five pieces of gum in @fig-gum.
+
+```{r}
+#| label: fig-gum-maps
+#| dependson: [gum-smooth, fig-gum]
+#| fig-asp: 0.28
+#| fig-cap: >-
+#|   Anomaly maps for the pieces of chewing gum shown in @fig-gum, computed from smoothed residuals.
+#|   Top: the map for each piece, where lighter pixels are more anomalous (values above 10 are shown as 10).
+#|   Bottom: the pixels that are above the threshold.
+
+map_shown <- smooth_test_maps[match(gum_shown, test), ]
+patchwork::wrap_plots(
+  plot_frames(pmin(map_shown, 10), gum_titles, height = 60, width = 118, ncol = 5) +
+    grey_scale,
+  plot_frames(
+    1 * (map_shown > map_threshold(smooth_calibration_maps)),
+    gum_titles,
+    height = 60,
+    width = 118,
+    ncol = 5
+  ) +
+    scale_fill_gradient(
+      low = "black",
+      high = "white",
+      limits = c(0, 1),
+      guide = "none"
+    ) +
+    no_strip,
+  ncol = 1
+)
+```
+
+The missing chunk, missing corner and spot are all found, but the scratch is missed.
+Nothing is marked on the normal piece.
+A few pixels are also marked in places that are not labelled as defects, such as the lower right corner of the piece with a spot, which is more rounded than usual.
+So a marked region shows where the image is unusual, which is not always where there is a defect.
+
+@tbl-gum shows how well the method works for all of the test images, with and without smoothing.
+
+```{r}
+#| label: tbl-gum
+#| dependson: gum-smooth
+#| tbl-cap: >-
+#|   Results for the 150 test images: the percentage of normal and defective images with any pixels above the threshold, and the average percentage of each defect that is above the threshold.
+
+gum_results <- function(calibration_maps, test_maps) {
+  threshold <- map_threshold(calibration_maps)
+  marked <- test_maps > threshold
+  defect <- gum$defect[test]
+  mask <- gum$mask[test, ]
+  tibble(
+    Threshold = threshold,
+    `Normal images (%)` = 100 * mean(rowSums(marked[!defect, ]) > 0),
+    `Defective images (%)` = 100 * mean(rowSums(marked[defect, ]) > 0),
+    `Defect marked (%)` = 100 *
+      mean(rowSums(marked & mask)[defect] / rowSums(mask)[defect])
+  )
+}
+gum_table <- bind_rows(
+  `Not smoothed` = gum_results(calibration_maps, test_maps),
+  Smoothed = gum_results(smooth_calibration_maps, smooth_test_maps),
+  .id = "Residuals"
+)
+knitr::kable(gum_table, digits = c(0, 1, 0, 0, 0))
+```
+
+```{r}
+#| label: gum-check
+#| include: false
+#| dependson: [tbl-gum, fig-gum-maps]
+
+found_gum <- rowSums(smooth_test_maps > map_threshold(smooth_calibration_maps)) > 0
+hit_gum <- rowSums(
+  smooth_test_maps > map_threshold(smooth_calibration_maps) & gum$mask[test, ]
+) >
+  0
+scratch_only <- gum$type[test] == "scratches"
+smooth_results <- lapply(c(1, 3), \(sd) {
+  calib <- smooth_images(calibration_resid, sd)
+  gum_results(
+    anomaly_maps(calib, calib),
+    anomaly_maps(smooth_images(test_resid, sd), calib)
+  )
+}) |>
+  bind_rows()
+shown_marked <- map_shown > map_threshold(smooth_calibration_maps)
+shown_mask <- gum$mask[gum_shown, ]
+found_by_type <- sapply(
+  c("chunk", "corner", "scratches", "spot", "cracks"),
+  \(x) mean(found_gum[grepl(x, gum$type[test])])
+)
+stopifnot(
+  # Normal piece and scratch have nothing marked; others are marked in the right place
+  rowSums(shown_marked)[c(1, 5)] == 0,
+  rowSums(shown_marked & shown_mask)[2:4] > 0,
+  rowSums(shown_marked & !shown_mask)[2:4] > 0,
+  any(matrix(shown_marked[4, ], 60)[45:60, 95:118]),
+  # Smoothing finds more defects, and more of each defect
+  gum_table$`Defective images (%)`[2] > gum_table$`Defective images (%)`[1] + 5,
+  gum_table$`Defect marked (%)`[2] > 2 * gum_table$`Defect marked (%)`[1],
+  # Similar results for other amounts of smoothing
+  abs(smooth_results$`Defective images (%)` - gum_table$`Defective images (%)`[2]) <= 5,
+  abs(smooth_results$`Defect marked (%)` - gum_table$`Defect marked (%)`[2]) <= 6,
+  # No isolated scratches are marked, with or without smoothing
+  !any(hit_gum[scratch_only]),
+  !any((test_maps > map_threshold(calibration_maps) & gum$mask[test, ])[scratch_only, ]),
+  # Before smoothing, residuals on scratches are within the range seen on normal pieces
+  max((test_maps * gum$mask[test, ])[scratch_only, ]) < max(test_maps[!gum_defect, ]),
+  # After smoothing, they are smaller still
+  max((smooth_test_maps * gum$mask[test, ])[scratch_only, ]) <
+    max((test_maps * gum$mask[test, ])[scratch_only, ]) / 2,
+  # Scratches are the hardest to find
+  names(which.min(found_by_type)) == "scratches",
+  # False alarms consistent with a 5% rate
+  binom.test(sum(found_gum[!gum_defect]), sum(!gum_defect), 0.05)$p.value > 0.05
+)
+```
+
+Smoothing finds more of the defective pieces, and marks much more of each defect.
+Of the `r sum(found_gum & gum_defect)` defective pieces with pixels above the threshold after smoothing, `r sum(hit_gum)` have some of the marked pixels in the right place.
+The amount of smoothing is not critical here: standard deviations of one, two or three pixels give similar results.
+The percentage of normal images with pixels above the threshold (`r round(gum_table[[3]][2])`%) is larger than the intended 5%, but this is only `r sum(found_gum[!gum_defect])` of the `r sum(!gum_defect)` images, which could easily happen by chance.
+
+Scratches are the hardest defects to find.
+There are `r english::words(sum(scratch_only))` pieces where a scratch is the only defect, and none of those scratches are marked, with or without smoothing.
+They are almost the same colour as the gum around them, so before smoothing, their residuals are no larger than the largest residuals on some of the normal pieces.
+Smoothing does not help, because the scratches are so narrow that each one is averaged with the normal pixels on either side.
+A threshold that gives few false alarms will inevitably miss defects as faint as these.
+
+The method relies on the images being registered, and on normal items all looking much the same.
+When this is not true, the same steps can be applied to the patch embeddings described in @sec-image-embeddings, rather than to the residuals of the pixels.
+Whatever the source of the anomaly maps, the threshold can be found in the same way, using the largest value in the map of each calibration image.
+
 ## Video data {#sec-video}
 
 The PETS2006 video, from the CDnet 2014 change detection benchmark [@Wang2014], was taken by a fixed camera overlooking the concourse of a railway station.
@@ -1341,28 +1666,11 @@ V <- pets2006$pixels / 255
 
 ```{r}
 #| label: fig-pets-frames
-#| dependson: pets-v
+#| dependson: [pets-v, fig-gum]
 #| fig-asp: 0.45
 #| fig-cap: >-
 #|   Six frames from the PETS2006 video, after conversion to greyscale and downsampling to 120 by 96 pixels.
 
-# Plot rows of a matrix as video frames
-plot_frames <- function(values, titles, height = 96, width = 120, ...) {
-  values <- matrix(values, ncol = height * width)
-  titles <- factor(rep(titles, each = height * width), levels = unique(titles))
-  tibble(
-    title = titles,
-    value = c(t(values)),
-    row = rep(rep(seq_len(height), width), nrow(values)),
-    col = rep(rep(seq_len(width), each = height), nrow(values))
-  ) |>
-    ggplot(aes(x = col, y = row, fill = value)) +
-    geom_raster() +
-    scale_y_reverse() +
-    facet_wrap(~title, ...) +
-    coord_equal() +
-    theme_void()
-}
 shown <- match(c(450, 735, 900, 951, 1101, 1197), pets2006$frame)
 plot_frames(V[shown, ], paste("Frame", pets2006$frame[shown]), ncol = 3) +
   scale_fill_gradient(low = "black", high = "white", guide = "none")
@@ -1480,12 +1788,11 @@ top_frame <- function(period) {
 }
 resid_shown <- c(top_frame(period1), top_frame(period2), nrow(V))
 titles <- paste("Frame", pets2006$frame[resid_shown])
-grey_scale <- scale_fill_gradient(low = "black", high = "white", guide = "none")
 patchwork::wrap_plots(
   plot_frames(V[resid_shown, ], titles, ncol = 3) + grey_scale,
   plot_frames(pmin(abs(resid[resid_shown, ]), 0.3), titles, ncol = 3) +
     grey_scale +
-    theme(strip.text = element_blank()),
+    no_strip,
   ncol = 1
 )
 ```
@@ -1558,7 +1865,6 @@ pets_pcp <- rpca::rpca(V[fifth, ], term.delta = 1e-5)
 
 pcp_shown <- match(c(735, 950, 1200), pets2006$frame[fifth])
 titles <- paste("Frame", pets2006$frame[fifth][pcp_shown])
-no_strip <- theme(strip.text = element_blank())
 patchwork::wrap_plots(
   plot_frames(V[fifth, ][pcp_shown, ], titles, ncol = 3) + grey_scale,
   plot_frames(pets_pcp$L[pcp_shown, ], titles, ncol = 3) + grey_scale + no_strip,
@@ -1740,6 +2046,11 @@ The anomalies they find are the hardest of all to explain.
 
 Each strategy is better at finding some kinds of anomaly than others, so it is worth using more than one.
 When methods are compared using planted anomalies, the results can depend heavily on which anomalies were planted, so the comparison should be repeated with many different sets.
+
+When an anomaly affects only part of an image, we need to consider the pixels separately, after registering the images.
+The residuals from principal components, scaled using a collection of normal images, give a map of how anomalous each pixel is.
+Because each map contains thousands of pixels, the threshold should be based on the largest value in the map of each normal image.
+Smoothing the residuals first makes it easier to find defects that cover several pixels, although very faint defects will still be missed.
 
 A video is a collection of images (frames) with a time order, so the methods for images apply directly to videos, with each frame treated as an observation.
 For a fixed camera, robust principal components describe the static background and its usual variation, and the orthogonal distance of each frame measures how much is happening in it.
