@@ -42,6 +42,7 @@ All three strategies are demonstrated on the same collection of images, using ma
 
 Video adds a time dimension: a video is a sequence of images (frames), usually taken by a fixed camera.
 At the end of the chapter, each frame is treated as an observation to find the frames in which something happens, and each frame is compared with a robust estimate of the static background to find where in the frame it happens.
+The time order is then used to find an object that has been left behind.
 
 ## Fashion-MNIST data {#sec-fashion}
 
@@ -1057,8 +1058,14 @@ Each of the 384 numbers in an embedding is a complicated function of all the pix
 ## Video data {#sec-video}
 
 The PETS2006 video, from the CDnet 2014 change detection benchmark [@Wang2014], was taken by a fixed camera overlooking the concourse of a railway station.
+The [original video](https://web.archive.org/web/2016/http://www.cvg.reading.ac.uk/PETS2006/data.html) was recorded at 25 frames per second.
 For most of the video, a man stands near the glass wall at the back of the concourse with a bag, while other people walk past.
 He then puts the bag down, and eventually walks away, leaving it behind.
+
+It is important to be clear about what is anomalous here.
+People walking through a railway station are not anomalies, even though they change a large part of the image.
+The anomaly is the abandoned bag, which is small and does not move.
+We will first look for frames and pixels that differ from the usual scene, and then for the differences that stay in the same place for a long time.
 
 The `fetch_pets2006()` function in the **`weird`** package downloads all 1200 frames of the video, converted to greyscale.
 To keep the data manageable, each frame has been reduced from $720 \times 576$ pixels to $120 \times 96$ pixels by averaging over blocks of $6 \times 6$ pixels.
@@ -1118,7 +1125,7 @@ plot_frames(V[shown, ], paste("Frame", pets2006$frame[shown]), ncol = 3) +
 
 If each frame is treated as an observation, the video becomes a $`r nrow(V)` \times `r ncol(V)`$ data matrix, and we can use the same tools as for the Fashion-MNIST images.
 The background is the same in every frame, so most of the variation between frames is due to the people moving through the scene, and to small changes in lighting.
-A frame containing an unusual event should then be poorly reconstructed by principal components fitted to the bulk of the frames, giving it a large orthogonal distance.
+A frame in which more is happening than usual should then be poorly reconstructed by principal components fitted to the bulk of the frames, giving it a large orthogonal distance.
 We use ROBPCA, so that the components are not pulled towards the unusual frames, and let `PcaHubert()` choose the number of components.
 
 ```{r}
@@ -1177,6 +1184,7 @@ The cutoff is the 97.5% quantile of a Normal approximation to the distribution o
 These frames all fall in two periods: between frames `r period1[1]` and `r period1[2]`, when a person walks across the foreground close to the camera (frame 735 in @fig-pets-frames), and between frames `r period2[1]` and `r period2[2]`, when the man puts down his bag while two other people walk past in the foreground (frame 951; they are just coming into view in frame 900).
 In the middle of the first period, from frame `r min(gap1)` to frame `r max(gap1)`, the orthogonal distance dips below the cutoff while the person crosses the middle of the concourse.
 People in the foreground cover many more pixels than people at the back of the concourse, so they dominate the orthogonal distances.
+So the orthogonal distances measure how much of the scene has changed, and not whether the change is anomalous: the frames showing only the abandoned bag are all below the cutoff.
 
 ```{r}
 #| label: fig-pets-od
@@ -1267,6 +1275,209 @@ In frames `r pets2006$frame[resid_shown[1]]` and `r pets2006$frame[resid_shown[2
 By frame `r pets2006$frame[resid_shown[3]]`, the man has walked away, leaving his bag behind.
 The bag covers too few pixels to give the frame a large orthogonal distance, but it stands out in the residuals, because it is present in fewer than half of the frames, and so is not part of the median background.
 
+### Low-rank and sparse decomposition
+
+ROBPCA treats each frame as either typical or anomalous, but here only part of each frame is affected by people or the bag.
+These are anomalous cells of the data matrix rather than anomalous rows, as in @sec-ddc.
+A version of robust PCA designed for this situation is **principal component pursuit**\ [@Candes2011], which splits the data matrix into two parts,
+$$
+  \bm{V} = \bm{L} + \bm{S},
+$$
+where $\bm{L}$ has low rank, and $\bm{S}$ is sparse (most of its elements are zero, or close to it).
+For video from a fixed camera, the rows of $\bm{L}$ show the background, which may change slowly due to lighting, and $\bm{S}$ contains whatever is in front of the background.
+The two matrices are found by minimising
+$$
+  \|\bm{L}\|_* + \lambda \sum_{i,j} |s_{ij}|
+  \qquad\text{subject to}\qquad \bm{L} + \bm{S} = \bm{V},
+$$
+where $\|\bm{L}\|_*$ is the sum of the singular values of $\bm{L}$, and $s_{ij}$ is an element of $\bm{S}$.
+The first term encourages $\bm{L}$ to have low rank, while the second encourages $\bm{S}$ to be sparse.
+For an $n \times m$ matrix, @Candes2011 recommend setting $\lambda = 1/\sqrt{\max(n, m)}$, so there is no need to choose the number of components.
+
+The method is implemented in the **`rpca`** package.
+The algorithm needs a singular value decomposition at each of several hundred iterations, so we use every fifth frame, and a larger convergence tolerance than the default.
+
+```{r}
+#| label: pets-pcp
+#| code-fold: false
+#| dependson: pets-v
+
+fifth <- seq(1, nrow(V), by = 5)
+pets_pcp <- rpca::rpca(V[fifth, ], term.delta = 1e-5)
+```
+
+```{r}
+#| label: fig-pets-pcp
+#| dependson: [pets-pcp, fig-pets-frames, fig-pets-resid]
+#| fig-asp: 0.85
+#| fig-cap: >-
+#|   Principal component pursuit applied to the PETS2006 video.
+#|   Top: three of the frames.
+#|   Middle: the low-rank part, showing the background.
+#|   Bottom: the absolute values of the sparse part, where lighter pixels have larger values.
+
+pcp_shown <- match(c(735, 950, 1200), pets2006$frame[fifth])
+titles <- paste("Frame", pets2006$frame[fifth][pcp_shown])
+no_strip <- theme(strip.text = element_blank())
+patchwork::wrap_plots(
+  plot_frames(V[fifth, ][pcp_shown, ], titles, ncol = 3) + grey_scale,
+  plot_frames(pets_pcp$L[pcp_shown, ], titles, ncol = 3) + grey_scale + no_strip,
+  plot_frames(pmin(abs(pets_pcp$S[pcp_shown, ]), 0.3), titles, ncol = 3) +
+    grey_scale +
+    no_strip,
+  ncol = 1
+)
+```
+
+```{r}
+#| label: pets-pcp-check
+#| include: false
+#| dependson: [pets-pcp, pets-residuals, pets-bag-check]
+
+resid5 <- resid[fifth, ]
+pcp_cor <- cor(c(resid5), c(pets_pcp$S))
+stopifnot(
+  pets_pcp$convergence$converged,
+  # Sparse part is close to the residuals from the median
+  between(pcp_cor, 0.95, 0.9994),
+  # The bag is in the sparse part of the last frame, not the low-rank part
+  mean(abs(pets_pcp$S[length(fifth), bag])) >
+    5 * mean(abs(pets_pcp$L[length(fifth), bag] - background[bag]))
+)
+```
+
+@fig-pets-pcp shows that the people and the bag have been removed from the low-rank part, and appear in the sparse part.
+For this video, the sparse part is almost the same as the residuals from the median background (their correlation is `r round(pcp_cor, 3)`), because the lighting hardly changes and very few pixels are covered for more than half of the time.
+The median is far quicker to compute, so there is no benefit here from using the more complicated method.
+Principal component pursuit is more useful when the background itself varies, for example due to changes in daylight, as a single median image cannot describe a changing background.
+
+Another alternative is to model the distribution of the intensities at each pixel location.
+@Stauffer1999 use a mixture of Normal distributions for each pixel, updated with every new frame, so that a pixel can have more than one typical value, such as when a tree moves in the wind.
+In the terms used in this book, a pixel is part of the foreground when its intensity has a large surprisal under the mixture distribution for that location.
+
+### Abandoned objects
+
+All of these methods find whatever is in front of the background, including the people walking past.
+To find an abandoned object, we also need to know how long it has been there.
+A simple approach is to count, for each pixel, the number of consecutive frames up to the current one in which it has differed from the background.
+In this video, people walking through the foreground never cover a pixel for as long as two seconds, but an abandoned bag covers the same pixels until it is removed.
+More elaborate versions of this idea compare two backgrounds that adapt at different speeds\ [@Porikli2008].
+
+This is a surveillance problem, as described in @sec-timeseries, where we want to raise an alarm as soon as possible.
+The median background computed above used all the frames, including those still to come, so it could not be used in practice.
+Instead, we estimate the background using only the first 299 frames, before our analysis starts.
+
+We would usually scale the residuals from the background using a robust measure of spread, but here `s_Qn()` is zero for most pixels, because their recorded intensities hardly vary when nothing is in front of them.
+So instead we take a pixel to be different from the background if its intensity has changed by more than 0.1.
+
+```{r}
+#| label: pets-duration
+#| code-fold: false
+#| dependson: pets-v
+
+first_frames <- fetch_pets2006() |>
+  filter(frame < 300)
+early_background <- apply(first_frames$pixels / 255, 2, median)
+foreground <- abs(sweep(V, 2, early_background)) > 0.1
+# Number of consecutive foreground frames up to and including each frame
+duration <- foreground * 1
+for (i in 2:nrow(duration)) {
+  duration[i, ] <- foreground[i, ] * (duration[i - 1, ] + 1)
+}
+```
+
+```{r}
+#| label: pets-duration-check
+#| include: false
+#| dependson: [pets-duration, pets-bag-check]
+
+is_bag <- seq_len(ncol(V)) %in% bag
+count_long <- function(limit, pixels) rowSums(duration[, pixels] >= limit)
+bag_count <- count_long(250, is_bag)
+other_count <- count_long(250, !is_bag)
+first_alarm <- pets2006$frame[which(bag_count + other_count >= 10)[1]]
+other_px <- which(!is_bag & apply(duration, 2, max) >= 250)
+pixel_row <- (seq_len(ncol(V)) - 1) %% 96 + 1
+other4 <- count_long(100, !is_bag)
+stopifnot(
+  mean(apply(first_frames$pixels, 2, s_Qn) == 0) > 0.5,
+  # Ten-second limit: nearly all the bag, and only a few other pixels
+  max(bag_count) >= 20,
+  max(other_count) <= 5,
+  # which are next to the bag, where the man's feet are
+  all((other_px - 1) %% 96 + 1 >= 36),
+  all(between((other_px - 1) %/% 96 + 1, 48, 56)),
+  # A rule of ten pixels gives one alarm, which continues to the end
+  sum(diff(bag_count + other_count >= 10) == 1) == 1,
+  # People in the foreground of frame 951 cover each pixel for under a second
+  max(duration[pets2006$frame == 951, pixel_row > 50]) < 25,
+  # People walking through the foreground cover each pixel for under two seconds
+  max(duration[, pixel_row > 50]) < 50,
+  # Most of the bag has been there for over ten seconds in the last frame
+  mean(duration[nrow(V), bag] > 250) > 0.5,
+  # Four-second limit: ten or more other pixels long before the bag is put down
+  max(other4[pets2006$frame < 900]) > 10
+)
+```
+
+@fig-pets-duration shows the results for four of the frames.
+In frame 640, the man has been standing still for long enough that some pixels have differed from the background for more than `r floor(max(duration[pets2006$frame == 640, ]) / 25)` seconds.
+The people walking past in frame 951 cover far more pixels than the bag does, but none of those pixels has been covered for as long as a second.
+By frame 1200, the bag is almost all that remains, with most of its pixels covered for more than ten seconds.
+
+```{r}
+#| label: fig-pets-duration
+#| dependson: [pets-duration, fig-pets-frames]
+#| fig-asp: 0.8
+#| fig-cap: >-
+#|   Time for which each pixel has continuously differed from the background, at four frames of the PETS2006 video.
+#|   Darker pixels have differed for longer.
+
+duration_shown <- match(c(640, 951, 1100, 1200), pets2006$frame)
+plot_frames(
+  duration[duration_shown, ] / 25,
+  paste("Frame", pets2006$frame[duration_shown]),
+  ncol = 2
+) +
+  scale_fill_gradient(low = "white", high = "#08306B", name = "Seconds") +
+  # Outline of each frame
+  annotate(
+    "rect",
+    xmin = 0.5,
+    xmax = 120.5,
+    ymin = 0.5,
+    ymax = 96.5,
+    fill = NA,
+    colour = "grey70"
+  )
+```
+
+An alarm could be raised when enough pixels have differed from the background for longer than some time limit.
+@fig-pets-alarm shows the number of such pixels for limits of four and ten seconds.
+
+```{r}
+#| label: fig-pets-alarm
+#| dependson: pets-duration
+#| fig-asp: 0.45
+#| fig-cap: >-
+#|   Number of pixels that have continuously differed from the background for at least four seconds (100 frames) or ten seconds (250 frames).
+
+tibble(
+  frame = rep(pets2006$frame, 2),
+  limit = rep(c("Four seconds", "Ten seconds"), each = nrow(duration)),
+  pixels = c(rowSums(duration >= 100), rowSums(duration >= 250))
+) |>
+  ggplot(aes(x = frame, y = pixels, colour = limit)) +
+  geom_line() +
+  labs(x = "Frame", y = "Number of pixels", colour = "Time limit")
+```
+
+With a limit of four seconds, there are many pixels above the limit well before the bag is put down, because the man is standing still.
+With a limit of ten seconds, the count includes at most `r max(other_count)` pixels that are not part of the bag (where the man's feet are), and then rises quickly to include `r max(bag_count)` of the `r length(bag)` bag pixels.
+If an alarm required at least ten pixels to be above the ten-second limit, it would be raised once, at frame `r first_alarm`.
+A longer limit gives fewer false alarms, but also delays the detection of a bag that really has been abandoned.
+These limits were chosen after seeing the video; in practice, they would need to be set using other videos from the same camera.
+
 ## Summary {#sec-image-summary}
 
 An image with $m$ pixels is a point in $m$-dimensional space, so collections of images can be analysed with the high-dimensional methods of @sec-highdim.
@@ -1290,3 +1501,5 @@ A video is a collection of images (frames) with a time order, so the methods for
 For a fixed camera, robust principal components describe the static background and its usual variation, and the orthogonal distance of each frame measures how much is happening in it.
 With the frames in time order, the orthogonal distances form a time series, which can be monitored with the methods of @sec-timeseries.
 Because the camera is fixed, each pixel location shows the same part of the scene in every frame, so the median over frames gives a robust estimate of the background, and the residuals show where in a frame something differs from the background.
+When the background changes over time, principal component pursuit can be used instead, to split the video into a low-rank background and a sparse foreground.
+A difference from the background is not necessarily an anomaly, and other information, such as how long the difference has lasted, may be needed to separate unusual events from ordinary activity.
