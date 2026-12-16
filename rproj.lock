@@ -1494,10 +1494,10 @@ dependencies = [
     "Rdpack",
     "Matrix",
 ]
-sources = ["https://p3m.dev/cran/2026-12-08/bin/macosx/sonoma-arm64/contrib/4.6/lme4_2.1-0.tgz"]
-target = "bin/macosx/sonoma-arm64/4.6/lme4_2.1-0-2878b476.tgz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/macosx/sonoma-arm64/contrib/4.6/lme4_2.1-0.tgz"]
+target = "bin/macosx/sonoma-arm64/4.6/lme4_2.1-0-75767fa5.tgz"
 groups = ["main"]
-metadata = { RemoteHash = "361d6eba45826b6ff4972eac57d400c4c7198506430418217af693adedd54b4b", RemoteLinkingToHashes = "Matrix@1.7-7=0465d0fa85cd2af82837830a09571264db8f8bf58dd59e6303843dca912e2b42, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppEigen@0.5.0.1-1=971de52a7c117689a7eaa32d6b0681c270ed5872da15c65ff177cf251ce77126" }
+metadata = { RemoteHash = "361d6eba45826b6ff4972eac57d400c4c7198506430418217af693adedd54b4b", RemoteLinkingToHashes = "Matrix@1.7-8=82a17061f396b2bb624ac068a486567292ca9fc4a04b860f0ac319028e6fc8c4, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppEigen@0.5.0.1-1=971de52a7c117689a7eaa32d6b0681c270ed5872da15c65ff177cf251ce77126" }
 
 [[targets.packages]]
 package = "cluster"
@@ -2939,10 +2939,10 @@ version = "2.4.1"
 binary = true
 platform = "aarch64-apple-darwin"
 dependencies = ["Matrix"]
-sources = ["https://p3m.dev/cran/2026-12-08/bin/macosx/sonoma-arm64/contrib/4.6/irlba_2.4.1.tgz"]
-target = "bin/macosx/sonoma-arm64/4.6/irlba_2.4.1-5434a100.tgz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/macosx/sonoma-arm64/contrib/4.6/irlba_2.4.1.tgz"]
+target = "bin/macosx/sonoma-arm64/4.6/irlba_2.4.1-ba67db7e.tgz"
 groups = ["main"]
-metadata = { RemoteHash = "00650af430b1549d54ee39c19a9cce125421c72b851ba2c4fbf6ddacccc3cad1", RemoteLinkingToHashes = "Matrix@1.7-7=0465d0fa85cd2af82837830a09571264db8f8bf58dd59e6303843dca912e2b42" }
+metadata = { RemoteHash = "00650af430b1549d54ee39c19a9cce125421c72b851ba2c4fbf6ddacccc3cad1", RemoteLinkingToHashes = "Matrix@1.7-8=82a17061f396b2bb624ac068a486567292ca9fc4a04b860f0ac319028e6fc8c4" }
 
 [[targets.packages]]
 package = "svglite"
@@ -3606,14 +3606,14 @@ metadata = { RemoteHash = "a5fcec17ba772a561a7375ca8fd966bdd5f20dd4e89b4dae07d7d
 
 [[targets.packages]]
 package = "Matrix"
-version = "1.7-7"
+version = "1.7-8"
 binary = true
 platform = "aarch64-apple-darwin"
 dependencies = ["lattice"]
-sources = ["https://p3m.dev/cran/2026-12-08/bin/macosx/sonoma-arm64/contrib/4.6/Matrix_1.7-7.tgz"]
-target = "bin/macosx/sonoma-arm64/4.6/Matrix_1.7-7-bde0eb5c.tgz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/macosx/sonoma-arm64/contrib/4.6/Matrix_1.7-8.tgz"]
+target = "bin/macosx/sonoma-arm64/4.6/Matrix_1.7-8-f7118a45.tgz"
 groups = ["main"]
-metadata = { RemoteHash = "0465d0fa85cd2af82837830a09571264db8f8bf58dd59e6303843dca912e2b42" }
+metadata = { RemoteHash = "82a17061f396b2bb624ac068a486567292ca9fc4a04b860f0ac319028e6fc8c4" }
 
 [[targets.packages]]
 package = "rematch2"
@@ -4793,10 +4793,10 @@ dependencies = [
     "evd",
     "vctrs",
 ]
-sources = ["git+https://github.com/robjhyndman/weird.git#commit=6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"]
-target = "git/github/robjhyndman/weird/6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"
+sources = ["git+https://github.com/robjhyndman/weird.git#commit=9864ebda8105ae8f234e97d6d18cde9afd312518"]
+target = "git/github/robjhyndman/weird/9864ebda8105ae8f234e97d6d18cde9afd312518"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "9864ebda8105ae8f234e97d6d18cde9afd312518", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
 
 [[targets.packages]]
 package = "kernlab"
@@ -4879,14 +4879,14 @@ metadata = { RemoteHash = "2ad296fe15b3ae939c01052a1a43fde19b12091e6ae81bd0413e3
 
 [[targets.packages]]
 package = "matrixStats"
-version = "1.5.0"
+version = "1.6.0"
 binary = true
 platform = "aarch64-apple-darwin"
 dependencies = []
-sources = ["https://p3m.dev/cran/2025-01-08/bin/macosx/sonoma-arm64/contrib/4.6/matrixStats_1.5.0.tgz"]
-target = "bin/macosx/sonoma-arm64/4.6/matrixStats_1.5.0-fb57c4cf.tgz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/macosx/sonoma-arm64/contrib/4.6/matrixStats_1.6.0.tgz"]
+target = "bin/macosx/sonoma-arm64/4.6/matrixStats_1.6.0-9e9c8ce5.tgz"
 groups = ["main"]
-metadata = { RemoteHash = "12996c5f3e6fc202a43e1087f16a71b7fa93d7e908f512542c7ee89cf95dcc15" }
+metadata = { RemoteHash = "392cb3f14f19ce501ad1226a29dac97edfb8ddf71ac6d4888763f75018201f98" }
 
 [[targets.packages]]
 package = "tibble"
@@ -5042,7 +5042,7 @@ metadata = { RemoteHash = "60e63ee65bc1889e54a008410f53cb5b643f2fffdb926c3ed1231
 
 [[targets.packages]]
 package = "reticulate"
-version = "1.47.0"
+version = "1.48.0"
 binary = true
 platform = "aarch64-apple-darwin"
 dependencies = [
@@ -5056,10 +5056,10 @@ dependencies = [
     "Rcpp",
     "Matrix",
 ]
-sources = ["https://p3m.dev/cran/2026-09-04/bin/macosx/sonoma-arm64/contrib/4.6/reticulate_1.47.0.tgz"]
-target = "bin/macosx/sonoma-arm64/4.6/reticulate_1.47.0-7f1412a7.tgz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/macosx/sonoma-arm64/contrib/4.6/reticulate_1.48.0.tgz"]
+target = "bin/macosx/sonoma-arm64/4.6/reticulate_1.48.0-83170502.tgz"
 groups = ["main"]
-metadata = { RemoteHash = "5f566b8226b1c12cd4cf833b8c0750a414ca56fa4c5fe5d9a6f71b97147a7619", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+metadata = { RemoteHash = "da074458fa4e0a0749ab71757686ae648b00a1a87c343f070eec1f7312cf3764", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
 
 [[targets.packages]]
 package = "sysfonts"
@@ -6570,7 +6570,7 @@ dependencies = [
 sources = ["https://p3m.dev/cran/2026-10-24/src/contrib/lme4_2.1-0.tar.gz"]
 target = "src/lme4_2.1-0-3e98ab62.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "361d6eba45826b6ff4972eac57d400c4c7198506430418217af693adedd54b4b", RemoteLinkingToHashes = "Matrix@1.7-7=0465d0fa85cd2af82837830a09571264db8f8bf58dd59e6303843dca912e2b42, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppEigen@0.5.0.1-1=971de52a7c117689a7eaa32d6b0681c270ed5872da15c65ff177cf251ce77126" }
+metadata = { RemoteHash = "361d6eba45826b6ff4972eac57d400c4c7198506430418217af693adedd54b4b", RemoteLinkingToHashes = "Matrix@1.7-8=82a17061f396b2bb624ac068a486567292ca9fc4a04b860f0ac319028e6fc8c4, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppEigen@0.5.0.1-1=971de52a7c117689a7eaa32d6b0681c270ed5872da15c65ff177cf251ce77126" }
 
 [[targets.packages]]
 package = "cluster"
@@ -7326,7 +7326,7 @@ dependencies = [
 sources = ["https://p3m.dev/cran/2026-04-15/src/contrib/anytime_0.3.13.tar.gz"]
 target = "src/anytime_0.3.13-ba31bfcf.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "8cb58bece2a164ac6232ba40c8050a7c160e9da5f0953148722abae8356f7715", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, BH@1.90.0-1=2e1fafb05938e81073561ae4892dc543ef15807e375e0ea8fa75e3ab79f0281b" }
+metadata = { RemoteHash = "8cb58bece2a164ac6232ba40c8050a7c160e9da5f0953148722abae8356f7715", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, BH@1.93.0-1=8aa09ee282e965a33ab7e79991c7e96cb5045ed11adff9acc26f6efc8980fb95" }
 
 [[targets.packages]]
 package = "pracma"
@@ -7464,14 +7464,14 @@ metadata = { RemoteHash = "a1a9669438cb1e05fb0ced99ffedf8b47032ae95eae3f1daa1c5b
 
 [[targets.packages]]
 package = "BH"
-version = "1.90.0-1"
+version = "1.93.0-1"
 binary = false
 platform = "source"
 dependencies = []
-sources = ["https://p3m.dev/cran/2025-12-15/src/contrib/BH_1.90.0-1.tar.gz"]
-target = "src/BH_1.90.0-1-a2f4a6d1.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/src/contrib/BH_1.93.0-1.tar.gz"]
+target = "src/BH_1.93.0-1-2226b750.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "2e1fafb05938e81073561ae4892dc543ef15807e375e0ea8fa75e3ab79f0281b" }
+metadata = { RemoteHash = "8aa09ee282e965a33ab7e79991c7e96cb5045ed11adff9acc26f6efc8980fb95" }
 
 [[targets.packages]]
 package = "vital"
@@ -8023,7 +8023,7 @@ dependencies = ["Matrix"]
 sources = ["https://p3m.dev/cran/2026-10-06/src/contrib/irlba_2.4.1.tar.gz"]
 target = "src/irlba_2.4.1-a16ac882.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "00650af430b1549d54ee39c19a9cce125421c72b851ba2c4fbf6ddacccc3cad1", RemoteLinkingToHashes = "Matrix@1.7-7=0465d0fa85cd2af82837830a09571264db8f8bf58dd59e6303843dca912e2b42" }
+metadata = { RemoteHash = "00650af430b1549d54ee39c19a9cce125421c72b851ba2c4fbf6ddacccc3cad1", RemoteLinkingToHashes = "Matrix@1.7-8=82a17061f396b2bb624ac068a486567292ca9fc4a04b860f0ac319028e6fc8c4" }
 
 [[targets.packages]]
 package = "svglite"
@@ -8694,14 +8694,14 @@ metadata = { RemoteHash = "a5fcec17ba772a561a7375ca8fd966bdd5f20dd4e89b4dae07d7d
 
 [[targets.packages]]
 package = "Matrix"
-version = "1.7-7"
+version = "1.7-8"
 binary = false
 platform = "source"
 dependencies = ["lattice"]
-sources = ["https://p3m.dev/cran/2026-12-08/src/contrib/Matrix_1.7-7.tar.gz"]
-target = "src/Matrix_1.7-7-bde0eb5c.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/src/contrib/Matrix_1.7-8.tar.gz"]
+target = "src/Matrix_1.7-8-f7118a45.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "0465d0fa85cd2af82837830a09571264db8f8bf58dd59e6303843dca912e2b42" }
+metadata = { RemoteHash = "82a17061f396b2bb624ac068a486567292ca9fc4a04b860f0ac319028e6fc8c4" }
 
 [[targets.packages]]
 package = "rematch2"
@@ -9056,7 +9056,7 @@ dependencies = [
 sources = ["https://p3m.dev/cran/2023-02-24/src/contrib/mvnfast_0.2.8.tar.gz"]
 target = "src/mvnfast_0.2.8-c6936a7e.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "8871e0ce54b87afc556fd94ca77c3db72dcbb8c245558287e0fe342e30eec9a0", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppArmadillo@15.8.0-1=24631f8898eaa18c207b78a39249a1112fadf2ccb643a7d45334fe769eac2bd7, BH@1.90.0-1=2e1fafb05938e81073561ae4892dc543ef15807e375e0ea8fa75e3ab79f0281b" }
+metadata = { RemoteHash = "8871e0ce54b87afc556fd94ca77c3db72dcbb8c245558287e0fe342e30eec9a0", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppArmadillo@15.8.0-1=24631f8898eaa18c207b78a39249a1112fadf2ccb643a7d45334fe769eac2bd7, BH@1.93.0-1=8aa09ee282e965a33ab7e79991c7e96cb5045ed11adff9acc26f6efc8980fb95" }
 
 [[targets.packages]]
 package = "sgeostat"
@@ -9886,10 +9886,10 @@ dependencies = [
     "evd",
     "vctrs",
 ]
-sources = ["git+https://github.com/robjhyndman/weird.git#commit=6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"]
-target = "git/github/robjhyndman/weird/6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"
+sources = ["git+https://github.com/robjhyndman/weird.git#commit=9864ebda8105ae8f234e97d6d18cde9afd312518"]
+target = "git/github/robjhyndman/weird/9864ebda8105ae8f234e97d6d18cde9afd312518"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "9864ebda8105ae8f234e97d6d18cde9afd312518", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
 
 [[targets.packages]]
 package = "kernlab"
@@ -9973,14 +9973,14 @@ metadata = { RemoteHash = "2ad296fe15b3ae939c01052a1a43fde19b12091e6ae81bd0413e3
 
 [[targets.packages]]
 package = "matrixStats"
-version = "1.5.0"
+version = "1.6.0"
 binary = false
 platform = "source"
 dependencies = []
-sources = ["https://p3m.dev/cran/2025-01-08/src/contrib/matrixStats_1.5.0.tar.gz"]
-target = "src/matrixStats_1.5.0-fb57c4cf.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/src/contrib/matrixStats_1.6.0.tar.gz"]
+target = "src/matrixStats_1.6.0-9e9c8ce5.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "12996c5f3e6fc202a43e1087f16a71b7fa93d7e908f512542c7ee89cf95dcc15" }
+metadata = { RemoteHash = "392cb3f14f19ce501ad1226a29dac97edfb8ddf71ac6d4888763f75018201f98" }
 
 [[targets.packages]]
 package = "tibble"
@@ -10136,7 +10136,7 @@ metadata = { RemoteHash = "60e63ee65bc1889e54a008410f53cb5b643f2fffdb926c3ed1231
 
 [[targets.packages]]
 package = "reticulate"
-version = "1.47.0"
+version = "1.48.0"
 binary = false
 platform = "source"
 dependencies = [
@@ -10150,11 +10150,11 @@ dependencies = [
     "Rcpp",
     "Matrix",
 ]
-sources = ["https://p3m.dev/cran/2026-09-04/src/contrib/reticulate_1.47.0.tar.gz"]
-target = "src/reticulate_1.47.0-ee106fb3.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/src/contrib/reticulate_1.48.0.tar.gz"]
+target = "src/reticulate_1.48.0-fd483145.tar.gz"
 groups = ["main"]
-system_requirements = "Python (>= 2.7.0)"
-metadata = { RemoteHash = "5f566b8226b1c12cd4cf833b8c0750a414ca56fa4c5fe5d9a6f71b97147a7619", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+system_requirements = "Python (>= 3.0.0)"
+metadata = { RemoteHash = "da074458fa4e0a0749ab71757686ae648b00a1a87c343f070eec1f7312cf3764", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
 
 [[targets.packages]]
 package = "sysfonts"
@@ -11657,7 +11657,7 @@ dependencies = [
 sources = ["https://p3m.dev/cran/2026-10-24/src/contrib/lme4_2.1-0.tar.gz"]
 target = "src/lme4_2.1-0-3e98ab62.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "361d6eba45826b6ff4972eac57d400c4c7198506430418217af693adedd54b4b", RemoteLinkingToHashes = "Matrix@1.7-7=0465d0fa85cd2af82837830a09571264db8f8bf58dd59e6303843dca912e2b42, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppEigen@0.3.4.0.2=ecad7ba2129fd48b7ebb825558d38492ed1f3a8934959e27fcd6688175e542bb" }
+metadata = { RemoteHash = "361d6eba45826b6ff4972eac57d400c4c7198506430418217af693adedd54b4b", RemoteLinkingToHashes = "Matrix@1.7-8=82a17061f396b2bb624ac068a486567292ca9fc4a04b860f0ac319028e6fc8c4, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppEigen@0.3.4.0.2=ecad7ba2129fd48b7ebb825558d38492ed1f3a8934959e27fcd6688175e542bb" }
 
 [[targets.packages]]
 package = "cluster"
@@ -13099,10 +13099,10 @@ version = "2.4.1"
 binary = true
 platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
 dependencies = ["Matrix"]
-sources = ["https://p3m.dev/cran/2026-12-08/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/irlba_2.4.1.tar.gz"]
-target = "bin/linux/manylinux_2_28-x86_64/4.6/irlba_2.4.1-5434a100.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/irlba_2.4.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/irlba_2.4.1-ba67db7e.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "00650af430b1549d54ee39c19a9cce125421c72b851ba2c4fbf6ddacccc3cad1", RemoteLinkingToHashes = "Matrix@1.7-7=0465d0fa85cd2af82837830a09571264db8f8bf58dd59e6303843dca912e2b42" }
+metadata = { RemoteHash = "00650af430b1549d54ee39c19a9cce125421c72b851ba2c4fbf6ddacccc3cad1", RemoteLinkingToHashes = "Matrix@1.7-8=82a17061f396b2bb624ac068a486567292ca9fc4a04b860f0ac319028e6fc8c4" }
 
 [[targets.packages]]
 package = "svglite"
@@ -13766,14 +13766,14 @@ metadata = { RemoteHash = "a5fcec17ba772a561a7375ca8fd966bdd5f20dd4e89b4dae07d7d
 
 [[targets.packages]]
 package = "Matrix"
-version = "1.7-7"
+version = "1.7-8"
 binary = true
 platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
 dependencies = ["lattice"]
-sources = ["https://p3m.dev/cran/2026-12-08/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/Matrix_1.7-7.tar.gz"]
-target = "bin/linux/manylinux_2_28-x86_64/4.6/Matrix_1.7-7-bde0eb5c.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/Matrix_1.7-8.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/Matrix_1.7-8-f7118a45.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "0465d0fa85cd2af82837830a09571264db8f8bf58dd59e6303843dca912e2b42" }
+metadata = { RemoteHash = "82a17061f396b2bb624ac068a486567292ca9fc4a04b860f0ac319028e6fc8c4" }
 
 [[targets.packages]]
 package = "rematch2"
@@ -14953,10 +14953,10 @@ dependencies = [
     "evd",
     "vctrs",
 ]
-sources = ["git+https://github.com/robjhyndman/weird.git#commit=6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"]
-target = "git/github/robjhyndman/weird/6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"
+sources = ["git+https://github.com/robjhyndman/weird.git#commit=9864ebda8105ae8f234e97d6d18cde9afd312518"]
+target = "git/github/robjhyndman/weird/9864ebda8105ae8f234e97d6d18cde9afd312518"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "9864ebda8105ae8f234e97d6d18cde9afd312518", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
 
 [[targets.packages]]
 package = "kernlab"
@@ -15039,14 +15039,14 @@ metadata = { RemoteHash = "2ad296fe15b3ae939c01052a1a43fde19b12091e6ae81bd0413e3
 
 [[targets.packages]]
 package = "matrixStats"
-version = "1.5.0"
+version = "1.6.0"
 binary = true
 platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
 dependencies = []
-sources = ["https://p3m.dev/cran/2025-01-08/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/matrixStats_1.5.0.tar.gz"]
-target = "bin/linux/manylinux_2_28-x86_64/4.6/matrixStats_1.5.0-fb57c4cf.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/matrixStats_1.6.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/matrixStats_1.6.0-9e9c8ce5.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "12996c5f3e6fc202a43e1087f16a71b7fa93d7e908f512542c7ee89cf95dcc15" }
+metadata = { RemoteHash = "392cb3f14f19ce501ad1226a29dac97edfb8ddf71ac6d4888763f75018201f98" }
 
 [[targets.packages]]
 package = "tibble"
@@ -15202,7 +15202,7 @@ metadata = { RemoteHash = "60e63ee65bc1889e54a008410f53cb5b643f2fffdb926c3ed1231
 
 [[targets.packages]]
 package = "reticulate"
-version = "1.47.0"
+version = "1.48.0"
 binary = true
 platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
 dependencies = [
@@ -15216,10 +15216,10 @@ dependencies = [
     "Rcpp",
     "Matrix",
 ]
-sources = ["https://p3m.dev/cran/2026-09-04/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/reticulate_1.47.0.tar.gz"]
-target = "bin/linux/manylinux_2_28-x86_64/4.6/reticulate_1.47.0-7f1412a7.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/reticulate_1.48.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/reticulate_1.48.0-83170502.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "5f566b8226b1c12cd4cf833b8c0750a414ca56fa4c5fe5d9a6f71b97147a7619", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+metadata = { RemoteHash = "da074458fa4e0a0749ab71757686ae648b00a1a87c343f070eec1f7312cf3764", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
 
 [[targets.packages]]
 package = "sysfonts"
@@ -16727,10 +16727,10 @@ dependencies = [
     "Rdpack",
     "Matrix",
 ]
-sources = ["https://p3m.dev/cran/2026-12-08/bin/linux/resolute-x86_64/4.6/src/contrib/lme4_2.1-0.tar.gz"]
-target = "bin/linux/resolute-x86_64/4.6/lme4_2.1-0-2878b476.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/linux/resolute-x86_64/4.6/src/contrib/lme4_2.1-0.tar.gz"]
+target = "bin/linux/resolute-x86_64/4.6/lme4_2.1-0-75767fa5.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "361d6eba45826b6ff4972eac57d400c4c7198506430418217af693adedd54b4b", RemoteLinkingToHashes = "Matrix@1.7-7=0465d0fa85cd2af82837830a09571264db8f8bf58dd59e6303843dca912e2b42, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppEigen@0.5.0.1-1=971de52a7c117689a7eaa32d6b0681c270ed5872da15c65ff177cf251ce77126" }
+metadata = { RemoteHash = "361d6eba45826b6ff4972eac57d400c4c7198506430418217af693adedd54b4b", RemoteLinkingToHashes = "Matrix@1.7-8=82a17061f396b2bb624ac068a486567292ca9fc4a04b860f0ac319028e6fc8c4, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppEigen@0.5.0.1-1=971de52a7c117689a7eaa32d6b0681c270ed5872da15c65ff177cf251ce77126" }
 
 [[targets.packages]]
 package = "cluster"
@@ -18180,10 +18180,10 @@ version = "2.4.1"
 binary = true
 platform = "x86_64-unknown-linux-gnu-ubuntu-26.04"
 dependencies = ["Matrix"]
-sources = ["https://p3m.dev/cran/2026-12-08/bin/linux/resolute-x86_64/4.6/src/contrib/irlba_2.4.1.tar.gz"]
-target = "bin/linux/resolute-x86_64/4.6/irlba_2.4.1-5434a100.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/linux/resolute-x86_64/4.6/src/contrib/irlba_2.4.1.tar.gz"]
+target = "bin/linux/resolute-x86_64/4.6/irlba_2.4.1-ba67db7e.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "00650af430b1549d54ee39c19a9cce125421c72b851ba2c4fbf6ddacccc3cad1", RemoteLinkingToHashes = "Matrix@1.7-7=0465d0fa85cd2af82837830a09571264db8f8bf58dd59e6303843dca912e2b42" }
+metadata = { RemoteHash = "00650af430b1549d54ee39c19a9cce125421c72b851ba2c4fbf6ddacccc3cad1", RemoteLinkingToHashes = "Matrix@1.7-8=82a17061f396b2bb624ac068a486567292ca9fc4a04b860f0ac319028e6fc8c4" }
 
 [[targets.packages]]
 package = "svglite"
@@ -18854,14 +18854,14 @@ metadata = { RemoteHash = "a5fcec17ba772a561a7375ca8fd966bdd5f20dd4e89b4dae07d7d
 
 [[targets.packages]]
 package = "Matrix"
-version = "1.7-7"
+version = "1.7-8"
 binary = true
 platform = "x86_64-unknown-linux-gnu-ubuntu-26.04"
 dependencies = ["lattice"]
-sources = ["https://p3m.dev/cran/2026-12-08/bin/linux/resolute-x86_64/4.6/src/contrib/Matrix_1.7-7.tar.gz"]
-target = "bin/linux/resolute-x86_64/4.6/Matrix_1.7-7-bde0eb5c.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/linux/resolute-x86_64/4.6/src/contrib/Matrix_1.7-8.tar.gz"]
+target = "bin/linux/resolute-x86_64/4.6/Matrix_1.7-8-f7118a45.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "0465d0fa85cd2af82837830a09571264db8f8bf58dd59e6303843dca912e2b42" }
+metadata = { RemoteHash = "82a17061f396b2bb624ac068a486567292ca9fc4a04b860f0ac319028e6fc8c4" }
 
 [[targets.packages]]
 package = "rematch2"
@@ -20046,10 +20046,10 @@ dependencies = [
     "evd",
     "vctrs",
 ]
-sources = ["git+https://github.com/robjhyndman/weird.git#commit=6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"]
-target = "git/github/robjhyndman/weird/6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"
+sources = ["git+https://github.com/robjhyndman/weird.git#commit=9864ebda8105ae8f234e97d6d18cde9afd312518"]
+target = "git/github/robjhyndman/weird/9864ebda8105ae8f234e97d6d18cde9afd312518"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "9864ebda8105ae8f234e97d6d18cde9afd312518", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
 
 [[targets.packages]]
 package = "kernlab"
@@ -20133,14 +20133,14 @@ metadata = { RemoteHash = "2ad296fe15b3ae939c01052a1a43fde19b12091e6ae81bd0413e3
 
 [[targets.packages]]
 package = "matrixStats"
-version = "1.5.0"
+version = "1.6.0"
 binary = true
 platform = "x86_64-unknown-linux-gnu-ubuntu-26.04"
 dependencies = []
-sources = ["https://p3m.dev/cran/2025-01-08/bin/linux/resolute-x86_64/4.6/src/contrib/matrixStats_1.5.0.tar.gz"]
-target = "bin/linux/resolute-x86_64/4.6/matrixStats_1.5.0-fb57c4cf.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/linux/resolute-x86_64/4.6/src/contrib/matrixStats_1.6.0.tar.gz"]
+target = "bin/linux/resolute-x86_64/4.6/matrixStats_1.6.0-9e9c8ce5.tar.gz"
 groups = ["main"]
-metadata = { RemoteHash = "12996c5f3e6fc202a43e1087f16a71b7fa93d7e908f512542c7ee89cf95dcc15" }
+metadata = { RemoteHash = "392cb3f14f19ce501ad1226a29dac97edfb8ddf71ac6d4888763f75018201f98" }
 
 [[targets.packages]]
 package = "tibble"
@@ -20296,7 +20296,7 @@ metadata = { RemoteHash = "60e63ee65bc1889e54a008410f53cb5b643f2fffdb926c3ed1231
 
 [[targets.packages]]
 package = "reticulate"
-version = "1.47.0"
+version = "1.48.0"
 binary = true
 platform = "x86_64-unknown-linux-gnu-ubuntu-26.04"
 dependencies = [
@@ -20310,11 +20310,11 @@ dependencies = [
     "Rcpp",
     "Matrix",
 ]
-sources = ["https://p3m.dev/cran/2026-09-04/bin/linux/resolute-x86_64/4.6/src/contrib/reticulate_1.47.0.tar.gz"]
-target = "bin/linux/resolute-x86_64/4.6/reticulate_1.47.0-7f1412a7.tar.gz"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/linux/resolute-x86_64/4.6/src/contrib/reticulate_1.48.0.tar.gz"]
+target = "bin/linux/resolute-x86_64/4.6/reticulate_1.48.0-83170502.tar.gz"
 groups = ["main"]
-system_requirements = "Python (>= 2.7.0)"
-metadata = { RemoteHash = "5f566b8226b1c12cd4cf833b8c0750a414ca56fa4c5fe5d9a6f71b97147a7619", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+system_requirements = "Python (>= 3.0.0)"
+metadata = { RemoteHash = "da074458fa4e0a0749ab71757686ae648b00a1a87c343f070eec1f7312cf3764", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
 
 [[targets.packages]]
 package = "sysfonts"
@@ -21814,10 +21814,10 @@ dependencies = [
     "Rdpack",
     "Matrix",
 ]
-sources = ["https://p3m.dev/cran/2026-12-08/bin/windows/contrib/4.6/lme4_2.1-0.zip"]
-target = "bin/windows/4.6/lme4_2.1-0-2878b476.zip"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/windows/contrib/4.6/lme4_2.1-0.zip"]
+target = "bin/windows/4.6/lme4_2.1-0-75767fa5.zip"
 groups = ["main"]
-metadata = { RemoteHash = "361d6eba45826b6ff4972eac57d400c4c7198506430418217af693adedd54b4b", RemoteLinkingToHashes = "Matrix@1.7-7=0465d0fa85cd2af82837830a09571264db8f8bf58dd59e6303843dca912e2b42, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppEigen@0.5.0.1-1=971de52a7c117689a7eaa32d6b0681c270ed5872da15c65ff177cf251ce77126" }
+metadata = { RemoteHash = "361d6eba45826b6ff4972eac57d400c4c7198506430418217af693adedd54b4b", RemoteLinkingToHashes = "Matrix@1.7-8=82a17061f396b2bb624ac068a486567292ca9fc4a04b860f0ac319028e6fc8c4, Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3, RcppEigen@0.5.0.1-1=971de52a7c117689a7eaa32d6b0681c270ed5872da15c65ff177cf251ce77126" }
 
 [[targets.packages]]
 package = "cluster"
@@ -23259,10 +23259,10 @@ version = "2.4.1"
 binary = true
 platform = "x86_64-w64-mingw32"
 dependencies = ["Matrix"]
-sources = ["https://p3m.dev/cran/2026-12-08/bin/windows/contrib/4.6/irlba_2.4.1.zip"]
-target = "bin/windows/4.6/irlba_2.4.1-5434a100.zip"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/windows/contrib/4.6/irlba_2.4.1.zip"]
+target = "bin/windows/4.6/irlba_2.4.1-ba67db7e.zip"
 groups = ["main"]
-metadata = { RemoteHash = "00650af430b1549d54ee39c19a9cce125421c72b851ba2c4fbf6ddacccc3cad1", RemoteLinkingToHashes = "Matrix@1.7-7=0465d0fa85cd2af82837830a09571264db8f8bf58dd59e6303843dca912e2b42" }
+metadata = { RemoteHash = "00650af430b1549d54ee39c19a9cce125421c72b851ba2c4fbf6ddacccc3cad1", RemoteLinkingToHashes = "Matrix@1.7-8=82a17061f396b2bb624ac068a486567292ca9fc4a04b860f0ac319028e6fc8c4" }
 
 [[targets.packages]]
 package = "svglite"
@@ -23926,14 +23926,14 @@ metadata = { RemoteHash = "a5fcec17ba772a561a7375ca8fd966bdd5f20dd4e89b4dae07d7d
 
 [[targets.packages]]
 package = "Matrix"
-version = "1.7-7"
+version = "1.7-8"
 binary = true
 platform = "x86_64-w64-mingw32"
 dependencies = ["lattice"]
-sources = ["https://p3m.dev/cran/2026-12-08/bin/windows/contrib/4.6/Matrix_1.7-7.zip"]
-target = "bin/windows/4.6/Matrix_1.7-7-bde0eb5c.zip"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/windows/contrib/4.6/Matrix_1.7-8.zip"]
+target = "bin/windows/4.6/Matrix_1.7-8-f7118a45.zip"
 groups = ["main"]
-metadata = { RemoteHash = "0465d0fa85cd2af82837830a09571264db8f8bf58dd59e6303843dca912e2b42" }
+metadata = { RemoteHash = "82a17061f396b2bb624ac068a486567292ca9fc4a04b860f0ac319028e6fc8c4" }
 
 [[targets.packages]]
 package = "rematch2"
@@ -25113,10 +25113,10 @@ dependencies = [
     "evd",
     "vctrs",
 ]
-sources = ["git+https://github.com/robjhyndman/weird.git#commit=6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"]
-target = "git/github/robjhyndman/weird/6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1"
+sources = ["git+https://github.com/robjhyndman/weird.git#commit=9864ebda8105ae8f234e97d6d18cde9afd312518"]
+target = "git/github/robjhyndman/weird/9864ebda8105ae8f234e97d6d18cde9afd312518"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "6cb71fbc6c0d23d55e3e17eccd9908672ffbb5d1", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "robjhyndman/weird", RemoteSha = "9864ebda8105ae8f234e97d6d18cde9afd312518", RemoteType = "github", RemoteUrl = "https://github.com/robjhyndman/weird.git", RemoteUsername = "robjhyndman" }
 
 [[targets.packages]]
 package = "kernlab"
@@ -25199,14 +25199,14 @@ metadata = { RemoteHash = "2ad296fe15b3ae939c01052a1a43fde19b12091e6ae81bd0413e3
 
 [[targets.packages]]
 package = "matrixStats"
-version = "1.5.0"
+version = "1.6.0"
 binary = true
 platform = "x86_64-w64-mingw32"
 dependencies = []
-sources = ["https://p3m.dev/cran/2025-01-08/bin/windows/contrib/4.6/matrixStats_1.5.0.zip"]
-target = "bin/windows/4.6/matrixStats_1.5.0-fb57c4cf.zip"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/windows/contrib/4.6/matrixStats_1.6.0.zip"]
+target = "bin/windows/4.6/matrixStats_1.6.0-9e9c8ce5.zip"
 groups = ["main"]
-metadata = { RemoteHash = "12996c5f3e6fc202a43e1087f16a71b7fa93d7e908f512542c7ee89cf95dcc15" }
+metadata = { RemoteHash = "392cb3f14f19ce501ad1226a29dac97edfb8ddf71ac6d4888763f75018201f98" }
 
 [[targets.packages]]
 package = "tibble"
@@ -25362,7 +25362,7 @@ metadata = { RemoteHash = "60e63ee65bc1889e54a008410f53cb5b643f2fffdb926c3ed1231
 
 [[targets.packages]]
 package = "reticulate"
-version = "1.47.0"
+version = "1.48.0"
 binary = true
 platform = "x86_64-w64-mingw32"
 dependencies = [
@@ -25376,10 +25376,10 @@ dependencies = [
     "Rcpp",
     "Matrix",
 ]
-sources = ["https://p3m.dev/cran/2026-09-04/bin/windows/contrib/4.6/reticulate_1.47.0.zip"]
-target = "bin/windows/4.6/reticulate_1.47.0-7f1412a7.zip"
+sources = ["https://p3m.dev/cran/2026-12-15/bin/windows/contrib/4.6/reticulate_1.48.0.zip"]
+target = "bin/windows/4.6/reticulate_1.48.0-83170502.zip"
 groups = ["main"]
-metadata = { RemoteHash = "5f566b8226b1c12cd4cf833b8c0750a414ca56fa4c5fe5d9a6f71b97147a7619", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
+metadata = { RemoteHash = "da074458fa4e0a0749ab71757686ae648b00a1a87c343f070eec1f7312cf3764", RemoteLinkingToHashes = "Rcpp@1.1.2=2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3" }
 
 [[targets.packages]]
 package = "sysfonts"
