@@ -13,7 +13,7 @@
 - [x] DINOv2 embeddings with Mahalanobis and kNN distances
 - [x] Mention standard descriptors, PaDiM and PatchCore
 - [x] Surprisals applied to the embeddings
-- [ ] Move the cached embeddings from `rds/` to **weird**
+- [x] Move the cached embeddings from `rds/` to **weird** (`fetch_fashion_dinov2()`)
 - [ ] Decide whether to replace the seven hand-crafted features with standard descriptors
 
 **3. Defect localisation (VisA chewing gum)**

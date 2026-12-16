@@ -786,47 +786,24 @@ shifted_dino <- lapply(0:4, \(s) {
 })
 ```
 
+This code needs Python, and downloads the network the first time it is used.
+To avoid that, the embeddings are also available using the `fetch_fashion_dinov2()` function in the **`weird`** package.
+It returns the embeddings of the whole Fashion-MNIST test set, from which the `fashion` images were taken, and of the shifted sneakers.
+Each row is identified by the `id` of the image and the size of the `shift`, so we can extract the embeddings we need.
+
 ```{r}
 #| label: fashion-dino
-#| include: false
+#| code-fold: false
 #| dependson: fashion-shift
 
-# Load the network and return a function to compute embeddings
-load_embed_images <- function() {
-  library(reticulate)
-  py_require(c("torch", "transformers"))
-  torch <- import("torch")
-  transformers <- import("transformers")
-  dino <- transformers$AutoModel$from_pretrained("facebook/dinov2-small")
-  invisible(dino$eval())
-  embed_images <- function(pixels, batch = 64) {
-    n <- nrow(pixels)
-    img <- aperm(array(1 - t(pixels) / 255, c(28, 28, n)), c(3, 2, 1))
-    x <- torch$tensor(img, dtype = torch$float32)$unsqueeze(1L)$expand(-1L, 3L, -1L, -1L)
-    x <- torch$nn$functional$interpolate(x, size = list(224L, 224L), mode = "bilinear")
-    mu <- torch$tensor(c(0.485, 0.456, 0.406))$view(1L, 3L, 1L, 1L)
-    s <- torch$tensor(c(0.229, 0.224, 0.225))$view(1L, 3L, 1L, 1L)
-    x <- (x - mu) / s
-    lapply(seq(1, n, by = batch), \(i) {
-      xb <- x$narrow(0L, as.integer(i - 1), as.integer(min(batch, n - i + 1)))
-      with(torch$no_grad(), dino(pixel_values = xb))$pooler_output$numpy()
-    }) |>
-      do.call(what = rbind)
-  }
-  embed_images
+fashion_dinov2 <- fetch_fashion_dinov2()
+# Embeddings of specific images, after moving them down by s pixels
+get_embeddings <- function(id, s = 0) {
+  x <- filter(fashion_dinov2, shift == s)
+  x$embedding[match(id, x$id), ]
 }
-dino_embeddings <- local({
-  embed_images <- load_embed_images()
-  list(
-    fashion = embed_images(fashion$pixels),
-    shifted = lapply(0:4, \(s) {
-      embed_images(t(apply(fashion$pixels[moved, ], 1, shift_down, s = s)))
-    })
-  )
-}) |>
-  cache("fashion_dinov2")
-fashion_dino <- dino_embeddings$fashion
-shifted_dino <- dino_embeddings$shifted
+fashion_dino <- get_embeddings(fashion$id)
+shifted_dino <- lapply(0:4, \(s) get_embeddings(fashion$id[moved], s))
 ```
 
 Two methods are widely used on embeddings like these.
@@ -977,8 +954,9 @@ dino_ratio <- median(
     dino_methods$Mahalanobis[moved]
 )
 stopifnot(
-  # The shift-0 embeddings reproduce the original ones
-  max(abs(shifted_dino[[1]] - fashion_dino[moved, ])) < 1e-3,
+  # Every embedding has been found
+  !anyNA(fashion_dino),
+  !anyNA(unlist(shifted_dino)),
   ns("DINOv2: Mahalanobis", 3) <= 3,
   ns("Pixels: score distance", 3) >= 15,
   ns("Pixels: orthogonal distance", 3) >= 10,
@@ -1087,14 +1065,14 @@ one_planting <- function(r) {
 }
 ```
 
-Finally, we compute the embeddings of all `r nrow(mnist)` images, and apply the function 200 times.
+Finally, we extract the embeddings of all `r nrow(mnist)` images, and apply the function 200 times.
 
 ```{r}
 #| label: fashion-plantings-display
 #| eval: false
 #| code-fold: false
 
-mnist_dino <- embed_images(mnist$pixels)
+mnist_dino <- get_embeddings(mnist$id)
 # Use several R processes, each with a single linear algebra thread
 Sys.setenv(OPENBLAS_NUM_THREADS = 1, OMP_NUM_THREADS = 1)
 cl <- parallel::makePSOCKcluster(max(1, parallel::detectCores() - 4))
@@ -1118,7 +1096,7 @@ parallel::stopCluster(cl)
 #| dependson: [planting-data, planting-function, fashion-dino]
 
 plantings <- local({
-  mnist_dino <<- load_embed_images()(mnist$pixels)
+  mnist_dino <<- get_embeddings(mnist$id)
   # Use several R processes, each with a single linear algebra thread
   Sys.setenv(OPENBLAS_NUM_THREADS = 1, OMP_NUM_THREADS = 1)
   cl <- parallel::makePSOCKcluster(max(1, parallel::detectCores() - 4))
