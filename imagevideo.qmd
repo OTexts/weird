@@ -984,29 +984,20 @@ Each of the 384 numbers in an embedding is a complicated function of all the pix
 
 ## Comparing the strategies {#sec-image-comparison}
 
-The planted images can be used to compare the methods, because we know that they are anomalies.
-But our data contain only ten of them, and some images from the other classes are much easier to distinguish from sneakers than others, so the results will depend on which ten images happened to be chosen.
-So we repeat the analysis 200 times.
-Each time, we keep the same 1000 sneakers, but randomly choose a different set of four ankle boots, three sandals, two bags and one pair of trousers from the 4000 images of those classes in the test set.
-Every step is repeated for each new data set, including the principal components and the robust scaling of the features.
+So far, we have applied every method to the `fashion` data, which contain 1000 sneakers and the same ten planted images.
+Because we know that the planted images are anomalies, we could compare the methods by seeing which of them give the planted images the largest scores.
+But ten images are too few for a reliable comparison.
+Some ankle boots look much more like sneakers than others, for example, so a method might do well or badly only because of the particular boots that were planted.
+If a different ten images had been planted, a different method might have appeared to be the best.
 
-A comparison that does not depend on a threshold is the **area under the receiver operating characteristic curve** (AUROC), which is the probability that a randomly chosen anomaly has a larger score than a randomly chosen non-anomaly\ [@Hanley1982].
-It equals 1 if all the anomalies have larger scores than all the other observations, and is about 0.5 if the scores are unrelated to whether the observations are anomalies.
-Suppose there are $a$ anomalies and $b$ other observations, and let $r_1 < \dots < r_a$ be the ranks of the anomalies among all the observations, with rank 1 being the most anomalous.
-Then
-$$
-  \text{AUROC} = 1 - \frac{1}{ab}\left(\sum_{j=1}^a r_j - \frac{a(a+1)}{2}\right).
-$$
-When anomalies are rare, the AUROC can be close to 1 even when the top of the list contains more false alarms than anomalies.
-With 1000 sneakers, an anomaly that ranks below 50 of them still has a larger score than 95% of them.
-So we also compute the **average precision**,
-$$
-  \text{AP} = \frac{1}{a} \sum_{j=1}^a \frac{j}{r_j}.
-$$
-Here $j/r_j$ is the proportion of the $r_j$ most anomalous observations that are known anomalies.
+To find out which methods work well in general, we need to repeat the analysis with many different sets of planted images.
+The `fashion` data have no other images to plant, so we go back to the Fashion-MNIST test set, from which they were taken.
+It contains 1000 images from each of the ten classes, and can be downloaded using the `fetch_fashion_mnist()` function in the **`weird`** package.
 
-The `fetch_fashion_mnist()` function in the **`weird`** package downloads the 10,000 images in the test set, with the same `id` values as in `fashion`.
-We keep the five classes that are needed, and compute the features for each image.
+We will create 200 new data sets, each similar to `fashion`.
+Every one of them contains the same 1000 sneakers as before, along with a new random choice of four ankle boots, three sandals, two bags and one pair of trousers.
+So we need only the images from these five classes.
+We also compute the seven features of @sec-image-features for each image.
 
 ```{r}
 #| label: planting-data
@@ -1022,7 +1013,8 @@ mnist_features <- lapply(seq_len(nrow(mnist)), \(i) {
   bind_rows()
 ```
 
-The following function carries out the analysis for one set of planted images, and returns the ranks of the planted images for each method.
+The following function creates one of the new data sets, applies all of the methods to it, and returns the ranks of the planted images for each method.
+Every step of the analysis is repeated for each data set, including the principal components and the robust scaling of the features.
 
 ```{r}
 #| label: planting-function
@@ -1078,7 +1070,7 @@ one_planting <- function(r) {
 }
 ```
 
-Finally, we compute the embeddings of all `r nrow(mnist)` images, and apply the function to 200 sets of planted images.
+Finally, we compute the embeddings of all `r nrow(mnist)` images, and apply the function 200 times.
 
 ```{r}
 #| label: fashion-plantings-display
@@ -1130,6 +1122,22 @@ plantings <- local({
 }) |>
   cache("fashion_plantings")
 ```
+
+We now have the ranks of the planted images for each method and each data set, and need to summarise them.
+A measure that does not depend on a threshold is the **area under the receiver operating characteristic curve** (AUROC), which is the probability that a randomly chosen anomaly has a larger score than a randomly chosen non-anomaly\ [@Hanley1982].
+It equals 1 if all the anomalies have larger scores than all the other observations, and is about 0.5 if the scores are unrelated to whether the observations are anomalies.
+Suppose there are $a$ anomalies and $b$ other observations, and let $r_1 < \dots < r_a$ be the ranks of the anomalies among all the observations, with rank 1 being the most anomalous.
+Then
+$$
+  \text{AUROC} = 1 - \frac{1}{ab}\left(\sum_{j=1}^a r_j - \frac{a(a+1)}{2}\right).
+$$
+When anomalies are rare, the AUROC can be close to 1 even when the top of the list contains more false alarms than anomalies.
+With 1000 sneakers, an anomaly that ranks below 50 of them still has a larger score than 95% of them.
+So we also compute the **average precision**,
+$$
+  \text{AP} = \frac{1}{a} \sum_{j=1}^a \frac{j}{r_j}.
+$$
+Here $j/r_j$ is the proportion of the $r_j$ most anomalous observations that are known anomalies.
 
 ```{r}
 #| label: fig-plantings
