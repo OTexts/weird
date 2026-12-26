@@ -162,31 +162,33 @@ dist_student_t(c(1, 5, 99)) |>
   theme(legend.text = element_text(hjust = 0))
 ```
 
-### $\Gamma$ distribution
+### Gamma distribution
 
-The $\Gamma$ (or **Gamma**) distribution is a generalisation of the $\chi^2$ distribution, and is used in many statistical models.
+The **Gamma** distribution is a generalisation of the $\chi^2$ distribution, and is used in many statistical models.
 There are several parameterisations.
 The shape/rate parameterisation is used here, with shape $\alpha$ and rate $\beta$.
 The pdf is given by
 $$
   f(y; \alpha, \beta) = \frac{\beta^\alpha}{\Gamma(\alpha)} y^{\alpha-1}e^{-\beta y}.
 $$
-We refer to a $\Gamma$ random variable with shape $\alpha$ and rate $\beta$ as $Y \sim \Gamma(\alpha, \beta)$.
-The mean and variance of a $\Gamma$ random variable are $\alpha/\beta$ and $\alpha/\beta^2$ respectively.
-The $\chi^2_k$ distribution is a special case of the $\Gamma$ distribution, with $\alpha = k/2$ and $\beta = 1/2$.
-The Exponential distribution is another special case of the $\Gamma$ distribution, with $\alpha = 1$.
-The sum of $k$ independent Exponential random variables with rate $\beta$ has a $\Gamma(k, \beta)$ distribution.
+We refer to a Gamma random variable with shape $\alpha$ and rate $\beta$ as $Y \sim \text{Gamma}(\alpha, \beta)$.
+The mean and variance of a Gamma random variable are $\alpha/\beta$ and $\alpha/\beta^2$ respectively.
+The $\chi^2_k$ distribution is a special case of the Gamma distribution, with $\alpha = k/2$ and $\beta = 1/2$.
+The Exponential distribution is another special case of the Gamma distribution, with $\alpha = 1$.
+The sum of $k$ independent Exponential random variables with rate $\beta$ has a $\text{Gamma}(k, \beta)$ distribution.
 
-Three $\Gamma$ distributions are shown in @fig-gamma.
+Three Gamma distributions are shown in @fig-gamma.
 
 ```{r}
 #| label: fig-gamma
-#| fig-cap: Probability density functions for three $\Gamma$ distributions.
+#| message: false
+#| fig-cap: Probability density functions for three Gamma distributions.
 #|   As $\alpha$ increases, the distribution becomes more symmetric, and approximates the Normal distribution N$(\alpha/\beta, \alpha/\beta^2)$.
 
 dist_gamma(c(1, 1, 2), c(1, 2, 1)) |>
   gg_density() +
-  labs(x = TeX("$y$"), y = TeX("Probability Density Function: $f(y)$"))
+  labs(x = TeX("$y$"), y = TeX("Probability Density Function: $f(y)$")) +
+  scale_colour_discrete(labels = \(x) sub("Γ", "Gamma", x))
 ```
 
 ### Mixture distributions
@@ -282,8 +284,8 @@ Variations on the theorem allow the variables $Y_1,\dots,Y_n$ to be independent 
 It is because of the CLT that a $\chi^2_k$ distribution is approximately Normal for large $k$.
 (Recall that the sum of the squares of $k$ independent N(0,1) random variables has a $\chi^2_k$ distribution.)
 
-Similarly, a $\Gamma(\alpha,\beta)$ distribution is approximately Normal for large $\alpha$.
-(Recall that the sum of $\alpha$ independent $\Gamma(1,\beta)$, or Exponential, random variables has a $\Gamma(\alpha,\beta)$ distribution.)
+Similarly, a $\text{Gamma}(\alpha,\beta)$ distribution is approximately Normal for large $\alpha$.
+(Recall that the sum of $\alpha$ independent $\text{Gamma}(1,\beta)$, or Exponential, random variables has a $\text{Gamma}(\alpha,\beta)$ distribution.)
 
 @Wasserman2004 provides some further details and examples of the CLT.
 
