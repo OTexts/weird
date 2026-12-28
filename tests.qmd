@@ -461,7 +461,8 @@ stopifnot(nanomalies$Peirce == c(1, 2, 2, 1, 10, 6))
 Peirce's proposal was largely superseded by an alternative proposed by the astronomer William Chauvenet, which was much simpler to describe.
 He suggested [@Chauvenet1863] replacing the threshold $c$ by the $(1 - 0.25/n)$ quantile from the standard Normal distribution.
 This threshold is also shown in @fig-zscorecriteria.
-A consequence of this choice is that Chauvenet's criterion will reject, on average, half an observation of genuine data from a Normal distribution regardless of the value of $n$.
+A consequence of this choice is that Chauvenet's criterion will reject, on average, half an observation of genuine data from a Normal distribution regardless of the value of $n$, provided the mean and standard deviation are known.
+When they are estimated from the data, it will reject fewer observations on average, especially if $n$ is small.
 However, for non-Normal data, there is no such guarantee, and many more genuine observations may be rejected.
 Despite its flaws, the method is still widely used in some disciplines, especially engineering.
 
