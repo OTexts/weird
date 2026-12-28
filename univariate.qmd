@@ -1014,10 +1014,12 @@ for parameters $a, b$ and $\alpha$ where $a, \alpha > 0$.
 
 The three types of limits correspond to different forms of the tail behaviour of $F$.
 
-- When $F$ has a finite upper bound, such as with a Uniform distribution, then $G$ is a Weibull distribution.
-- When $F$ has light tails (exponentially decaying or faster), such as with a Normal distribution or a Gamma distribution, then $G$ is a Gumbel distribution.
-- When $F$ has heavy tails (such as polynomial decay), then $G$ is a Fréchet distribution.
-  One example is when $F$ itself is a Fréchet distribution.
+- When $G$ is a Weibull distribution, $F$ must have a finite upper bound.
+  One example is when $F$ is a Uniform distribution.
+- When $F$ has an upper tail that decays exponentially or faster, such as with a Normal distribution or a Gamma distribution, then $G$ is usually a Gumbel distribution.
+  This is also the limit for some distributions with heavier tails, such as the Lognormal, and for some with a finite upper bound.
+- When $F$ has an upper tail with polynomial decay, such as with a t distribution, then $G$ is a Fréchet distribution.
+  Another example is when $F$ itself is a Fréchet distribution.
 
 $F$ is then said to be in the **domain of attraction** of the corresponding limit distribution.
 For example, the Normal distribution is in the domain of attraction of the Gumbel distribution.
