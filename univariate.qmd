@@ -125,7 +125,8 @@ dist_chisq(c(1, 2, 5)) |>
 
 ### t distribution
 
-The **t** distribution was first described by the English statistician and chemist, William Gosset, who worked for the Guinness brewery in Dublin, Ireland, and published under the pseudonym "Student".
+The **t** distribution is often called "Student's t distribution", after the pseudonym of the English statistician and chemist, William Gosset, who worked for the Guinness brewery in Dublin, Ireland.
+He derived it in 1908, although the German mathematician Jacob Lüroth had already obtained it in 1876 [@PfanzaglSheynin1996].
 It arises naturally as the ratio $Z/\sqrt{S/k}$, where $Z \sim \text{N}(0,1)$ and $S \sim \chi^2_k$ are independent random variables, and is commonly used in variations of $t$-tests.
 It takes one parameter, the degrees of freedom $k$.
 The pdf is given by
