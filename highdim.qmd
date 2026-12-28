@@ -661,7 +661,7 @@ The highest scores belong to 8pm on 3 May and 10pm on 31 May, both with very hig
 The morning of 25 May is another period of high particulates, but with low sulphur dioxide and carbon monoxide.
 Three more hours come from the morning of 31 May, when carbon monoxide and sulphur dioxide were extremely high.
 Because all directions are considered, not just the original variables, it can find anomalies that only appear unusual when several variables are considered jointly.
-However, it can miss anomalies in low-density regions that are not extreme in any direction, such as an observation on the inside of a curved relationship.
+However, it can miss anomalies in low-density regions that are not extreme in any direction, such as an observation on the inside of a curved relationship, or one lying between two clusters.
 
 ## Principal component analysis {#sec-pca}
 
