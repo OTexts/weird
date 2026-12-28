@@ -660,7 +660,8 @@ The top 10 most anomalous observations by this measure are shown above.
 The highest scores belong to 8pm on 3 May and 10pm on 31 May, both with very high coarse particulate matter (`pm10` of `r az_aq$pm10[az_aq$day == 3 & az_aq$hour == 20]` and `r az_aq$pm10[az_aq$day == 31 & az_aq$hour == 22]`, compared to a monthly median of `r median(az_aq$pm10)`); 8pm on 3 May also had the largest orthogonal distance in @fig-proj-residuals2.
 The morning of 25 May is another period of high particulates, but with low sulphur dioxide and carbon monoxide.
 Three more hours come from the morning of 31 May, when carbon monoxide and sulphur dioxide were extremely high.
-However, because the measure relies on one-dimensional projections, it can miss anomalies that are not extreme in any direction, such as an observation lying between two clusters.
+Because all directions are considered, not just the original variables, it can find anomalies that only appear unusual when several variables are considered jointly.
+However, it can miss anomalies in low-density regions that are not extreme in any direction, such as an observation on the inside of a curved relationship.
 
 ## Principal component analysis {#sec-pca}
 
@@ -1627,7 +1628,7 @@ Multidimensional scaling starts from a matrix of distances or dissimilarities ra
 All of these are dimension-reduction steps, so a distance- or density-based method from earlier chapters must still be applied to the resulting coordinates, and orthogonal distances can be added as an extra coordinate.
 
 Other methods detect anomalies directly.
-Stahel--Donoho outlyingness searches over one-dimensional projections, so it requires no choice of projection, but it can miss anomalies that are not extreme in any direction, such as those lying between clusters.
+Stahel--Donoho outlyingness searches over one-dimensional projections, so it requires no choice of projection, and it can find anomalies that are only unusual when several variables are considered jointly, but it can miss those that are not extreme in any direction.
 FastPCS identifies a clean subset of observations that remains compact from many viewpoints, and measures the distance of each observation from that subset.
 HDoutliers and stray work with distances to nearest neighbours, so they make no assumption about the shape of the bulk of the data.
 Both use extreme value theory to decide when a distance is unusually large; by using several neighbours, stray can also detect small clusters of anomalies.
