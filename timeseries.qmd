@@ -736,7 +736,7 @@ As expected, many of the same weeks identified earlier in an analysis of individ
 The probability of false positives increases with both the length of each series and the number of series.
 Because there is now only one series rather than five, we have used a larger probability threshold here (0.05) than in the analysis of individual series (0.02).
 Conversely, some anomalies might appear to be marginal in the individual series, but when the series are combined like this, the anomalous periods may be clearer.
-For example, weeks 3 and 4 of 2020 are flagged here, whereas the earlier analysis only flagged week 3 of 2020 for 85+ year olds.
+For example, weeks 3 and 4 of 2020 are flagged here, whereas the earlier analysis flagged week 3 only for those aged 75 and over, and week 4 only for 85+ year olds.
 However, as noted above, these low values are an artefact of the STL trend being pulled upwards by the COVID-19 peak that followed a few weeks later.
 
 ```{r}
