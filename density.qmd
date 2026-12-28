@@ -581,8 +581,8 @@ The largest possible LOO KDE surprisal is infinite, occurring when there are no 
 ### The lookout algorithm
 
 The **lookout** algorithm (standing for Leave-One-Out Kernel density estimates for OUTlier detection) was proposed by @lookout, and later modified by @lookout2.
-It computes surprisal probabilities using a GPD approximation applied to the LOO KDE surprisals, where the bandwidth matrix is the lookout bandwidth (@eq-lookoutH).
-These probabilities can be calculated using the `surprisals_prob()` function with `loo = TRUE`, `approximation = "gpd"`, and `method = "lookout"`.
+It fits a GPD to the largest KDE surprisals, where the bandwidth matrix is the lookout bandwidth (@eq-lookoutH), and then uses that GPD to compute the probabilities of the LOO KDE surprisals.
+The `surprisals_prob()` function with `loo = TRUE`, `approximation = "gpd"`, and `method = "lookout"` provides a close variant of this algorithm, in which the GPD is fitted to the LOO KDE surprisals themselves.
 
 ## Example: Old Faithful eruption durations {#sec-oldfaithful-density}
 
